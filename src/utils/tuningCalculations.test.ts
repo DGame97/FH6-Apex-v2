@@ -2025,6 +2025,37 @@ test('extractPIClass recognizes the X performance class', () => {
   assert.equal(extractPIClass('x 999'), 'X');
 });
 
+test('Cap-aware optimizer repairs the Renault 5 Turbo A-700 Auto-Build overshoot', async () => {
+  const { optimizeAutoBuildToTargetClass } = await import('./autoBuildOptimizer');
+  const { autoBuildToTargetClass, computeConfiguredCar } = await import('./tuningCalculations');
+  const renault5 = INITIAL_CARS.find((c) => /Renault 5 Turbo/i.test(c.name));
+  assert.ok(renault5, 'Renault 5 Turbo must exist');
+
+  const originalCandidate = autoBuildToTargetClass(renault5, 'A', 'forzafire', 'circuit');
+  const originalPi = computeConfiguredCar(renault5, originalCandidate).breakdown.upgradedPiNumber;
+  assert.ok(
+    originalPi > 700,
+    `Regression fixture must reproduce the old overshoot; got ${originalPi}`
+  );
+
+  const optimized = optimizeAutoBuildToTargetClass(
+    renault5,
+    'A',
+    'forzafire',
+    'circuit'
+  );
+
+  assert.ok(
+    optimized.calculatedPi <= 700,
+    `Optimized Renault 5 Turbo build must stay at or below A 700; got ${optimized.calculatedPi}`
+  );
+  assert.equal(optimized.withinTarget, true);
+  assert.equal(
+    optimized.calculatedPi,
+    computeConfiguredCar(renault5, optimized.config).breakdown.upgradedPiNumber
+  );
+});
+
 test('Cap-aware Auto-Build stays within every FH6 PI class ceiling', async () => {
   const { optimizeAutoBuildToTargetClass } = await import('./autoBuildOptimizer');
   const { computeConfiguredCar } = await import('./tuningCalculations');
@@ -2059,6 +2090,7 @@ test('Cap-aware Auto-Build stays within every FH6 PI class ceiling', async () =>
       `Auto-Build for ${targetClass} must not exceed ${cap}; got ${optimized.calculatedPi} (${optimized.calculatedClass})`
     );
     assert.equal(optimized.withinTarget, true);
+    assert.equal(optimized.inTargetClass, optimized.calculatedClass === targetClass);
     assert.equal(
       optimized.calculatedPi,
       independentlyCalculated.breakdown.upgradedPiNumber,
