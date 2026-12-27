@@ -35,7 +35,6 @@ import {
   InstalledBuildConfig,
   DEFAULT_INSTALLED_BUILD_CONFIG,
   computeConfiguredCar,
-  autoBuildToTargetClass,
 } from '../utils/tuningCalculations';
 import {
   MasterCategoryId,
@@ -45,6 +44,7 @@ import {
   UpgradePartOption,
 } from '../utils/upgradeCatalog';
 import { ForzaPiBadge } from './ForzaPiBadge';
+import { optimizeAutoBuildToTargetClass } from '../utils/autoBuildOptimizer';
 
 interface UpgradeAdvisorProps {
   car: Car;
@@ -200,8 +200,8 @@ export const UpgradeAdvisor: React.FC<UpgradeAdvisorProps> = ({
 
   const handleAutoBuild = (cls: PIClass) => {
     setTargetClass(cls);
-    const autoCfg = autoBuildToTargetClass(car, cls, philosophy, discipline);
-    onChangeBuildConfig(autoCfg);
+    const optimized = optimizeAutoBuildToTargetClass(car, cls, philosophy, discipline);
+    onChangeBuildConfig(optimized.config);
   };
 
   const handleResetStock = () => {
