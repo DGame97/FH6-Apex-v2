@@ -441,13 +441,6 @@ export const CarRoster: React.FC<CarRosterProps> = ({
     return () => cancelAnimationFrame(rafId);
   }, [stepManufacturer]);
 
-  const handleGridWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    if (!gridRef.current) return;
-    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-      gridRef.current.scrollLeft += e.deltaY;
-    }
-  };
-
   const scrollGridBy = (px: number) => {
     gridRef.current?.scrollBy({ left: px, behavior: 'smooth' });
   };
@@ -1427,9 +1420,8 @@ export const CarRoster: React.FC<CarRosterProps> = ({
           ) : (
             <div
               ref={gridRef}
-              onWheel={handleGridWheel}
               data-testid="autoshow-3row-grid"
-              className="grid grid-rows-3 grid-flow-col auto-cols-[205px] sm:auto-cols-[225px] gap-2.5 overflow-x-auto fh-hscroll pb-3"
+              className="grid grid-rows-3 grid-flow-col auto-cols-[205px] sm:auto-cols-[225px] gap-2.5 overflow-x-auto overflow-y-hidden overscroll-x-contain fh-hscroll pb-3"
             >
               {filteredCars.map((car) => {
                 const isSelected = activeCar?.id === car.id;
