@@ -714,7 +714,7 @@ test('computeConfiguredCar calculates exact AWD Swap weight delta (+74 kg on 201
   const c63Bs = INITIAL_CARS.find(
     (c) => c.name === 'Mercedes-Benz C 63 AMG Coupé Black Series' && c.year === 2012
   );
-  assert.ok(c63Bs, '2012 Mercedes-Benz C 63 AMG Coupé Black Series must exist');
+  assert.ok(c63Bs, '1991 Toyota Sera must exist');
   assert.equal(c63Bs.weightKg, 1710);
   assert.equal(c63Bs.frontWeightPct, 54);
   assert.equal(c63Bs.drivetrain, 'RWD');
@@ -2001,5 +2001,67 @@ test('PI Calculation Audit: smooth RWD power scaling (no 0.50 cliff), stock-tire
 });
 
 
+test('extractPIClass recognizes the X performance class', () => {
+  assert.equal(extractPIClass('X 999'), 'X');
+  assert.equal(extractPIClass('x 999'), 'X');
+});
 
+test('Auto-Build never overrides calculated PI, and legacy overrides cannot force PI after build edits', async () => {
+  const {
+    autoBuildToTargetClass,
+    computeConfiguredCar,
+  } = await import('./tuningCalculations');
+
+  const car = INITIAL_CARS.find(
+    (c) => c.name === 'Toyota Sera' && c.year === 1991
+  );
+  assert.ok(car, '1991 Toyota Sera must exist');
+
+  const autoBuild = autoBuildToTargetClass(car, 'S1', 'forzafire', 'circuit');
+  assert.equal(
+    Object.prototype.hasOwnProperty.call(autoBuild, 'targetPiOverride'),
+    false,
+    'Auto-Build must return installed parts, never a forced target PI'
+  );
+
+  const editedConfigs = [
+    {
+      name: 'drivetrain edit',
+      config: { ...autoBuild, drivetrainSwap: 'AWD' as const },
+    },
+    {
+      name: 'engine swap edit',
+      config: { ...autoBuild, engineSwap: '5.2L V10', aspirationSwap: 'stock' as const },
+    },
+    {
+      name: 'aspiration edit',
+      config: { ...autoBuild, aspirationSwap: 'centrifugal' as const },
+    },
+    {
+      name: 'quick-install edit',
+      config: { ...autoBuild, weightReduction: 'race' as const },
+    },
+  ];
+
+  for (const { name, config } of editedConfigs) {
+    const calculated = computeConfiguredCar(car, config);
+    const legacyConfig = {
+      ...config,
+      targetPiOverride: 'X 999',
+    } as Partial<import('./tuningCalculations').InstalledBuildConfig>;
+
+    const withLegacyOverride = computeConfiguredCar(car, legacyConfig);
+
+    assert.equal(
+      withLegacyOverride.breakdown.upgradedPiNumber,
+      calculated.breakdown.upgradedPiNumber,
+      `${name} must use calculated PI, not a stale legacy override`
+    );
+    assert.equal(
+      withLegacyOverride.configuredCar.pi,
+      calculated.configuredCar.pi,
+      `${name} must display the calculated PI string`
+    );
+  }
+});
 
