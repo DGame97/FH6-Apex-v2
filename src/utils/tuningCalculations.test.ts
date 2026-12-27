@@ -2025,6 +2025,78 @@ test('extractPIClass recognizes the X performance class', () => {
   assert.equal(extractPIClass('x 999'), 'X');
 });
 
+test('Cap-aware Auto-Build stays within every FH6 PI class ceiling', async () => {
+  const { optimizeAutoBuildToTargetClass } = await import('./autoBuildOptimizer');
+  const { computeConfiguredCar } = await import('./tuningCalculations');
+  const sera = INITIAL_CARS.find((c) => c.name === 'Toyota Sera' && c.year === 1991);
+  assert.ok(sera, '1991 Toyota Sera must exist');
+
+  const targets = [
+    ['D', 400],
+    ['C', 500],
+    ['B', 600],
+    ['A', 700],
+    ['S1', 800],
+    ['S2', 900],
+    ['R', 998],
+    ['X', 999],
+  ] as const;
+
+  for (const [targetClass, cap] of targets) {
+    const optimized = optimizeAutoBuildToTargetClass(
+      sera,
+      targetClass,
+      'forzafire',
+      'circuit',
+      { maxEvaluations: 420, maxPasses: 2 }
+    );
+    const independentlyCalculated = computeConfiguredCar(sera, optimized.config);
+
+    assert.equal(optimized.targetClass, targetClass);
+    assert.equal(optimized.targetCap, cap);
+    assert.ok(
+      optimized.calculatedPi <= cap,
+      `Auto-Build for ${targetClass} must not exceed ${cap}; got ${optimized.calculatedPi} (${optimized.calculatedClass})`
+    );
+    assert.equal(optimized.withinTarget, true);
+    assert.equal(
+      optimized.calculatedPi,
+      independentlyCalculated.breakdown.upgradedPiNumber,
+      'Optimizer result must report computeConfiguredCar PI'
+    );
+    assert.equal(
+      optimized.calculatedClass,
+      independentlyCalculated.configuredCar.piClass,
+      'Optimizer class must match the configured car'
+    );
+    assert.ok(optimized.evaluatedCandidates > 0);
+    assert.ok(optimized.remainingPi >= 0);
+  }
+});
+
+test('Cap-aware Auto-Build reports when the stock car cannot reach a lower requested class', async () => {
+  const { optimizeAutoBuildToTargetClass } = await import('./autoBuildOptimizer');
+  const car = INITIAL_CARS.find(
+    (c) => c.name === "Ferrari FXX-K Evo 'Welcome Pack'" && c.year === 2018
+  );
+  assert.ok(car, '2018 Ferrari FXX-K Evo Welcome Pack must exist');
+
+  const optimized = optimizeAutoBuildToTargetClass(
+    car,
+    'D',
+    'forzafire',
+    'circuit',
+    { maxEvaluations: 240, maxPasses: 2 }
+  );
+
+  assert.equal(optimized.targetCap, 400);
+  assert.equal(optimized.withinTarget, false);
+  assert.ok(
+    optimized.calculatedPi > optimized.targetCap,
+    `An impossible D-class build must remain honestly over-cap, got ${optimized.calculatedPi}`
+  );
+});
+
 test('Auto-Build never overrides calculated PI, and legacy overrides cannot force PI after build edits', async () => {
   const {
     autoBuildToTargetClass,
