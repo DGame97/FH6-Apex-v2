@@ -110,15 +110,21 @@ test('Festival Playlist badge status distinguishes archived, live, and upcoming 
   assert.equal(getFestivalPlaylistBadgeStatus(upcoming, now), 'UPCOMING');
 });
 
-test('Festival Playlist badge parser safely normalizes all season labels', () => {
+test('Festival Playlist badge parser safely normalizes all four season labels', () => {
   const cases = [
     {
-      carName: "Porsche #65 Rothsport Racing 911 'Desert Flyer'",
-      year: 1989,
+      carName: 'Datsun #46 V-Sport 1600 WTAC',
+      year: 1971,
       series: 8,
-      label: 'SPRING — Series 8',
-      now: '2026-12-28T12:00:00Z',
-      expected: 'LIVE',
+      label: 'SUMMER — Series 8',
+      now: '2026-12-08T12:00:00Z',
+    },
+    {
+      carName: 'Ford F-150 SVT Raptor',
+      year: 2011,
+      series: 8,
+      label: 'AUTUMN — Series 8',
+      now: '2026-12-15T12:00:00Z',
     },
     {
       carName: 'Toyota 4Runner TRD Pro',
@@ -126,7 +132,13 @@ test('Festival Playlist badge parser safely normalizes all season labels', () =>
       series: 8,
       label: 'WINTER — Series 8',
       now: '2026-12-20T12:00:00Z',
-      expected: 'LIVE',
+    },
+    {
+      carName: "Porsche #65 Rothsport Racing 911 'Desert Flyer'",
+      year: 1989,
+      series: 8,
+      label: 'SPRING — Series 8',
+      now: '2026-12-28T12:00:00Z',
     },
   ] as const;
 
@@ -140,7 +152,7 @@ test('Festival Playlist badge parser safely normalizes all season labels', () =>
     };
     assert.equal(
       getFestivalPlaylistBadgeStatus(car, new Date(item.now)),
-      item.expected,
+      'LIVE',
       `Expected ${item.label} to resolve without a missing regex capture`
     );
   }
