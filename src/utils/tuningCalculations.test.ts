@@ -635,7 +635,7 @@ test('Strict Per-Car Engine Swaps & Per-Engine Aspiration Rules match official F
 
   // 2. 2012 Mercedes-Benz C 63 AMG Coupé Black Series ONLY has 6.2L V8, 5.2L V10, 6.0L V12 Racing
   const c63Bs = INITIAL_CARS.find(
-    (c) => c.name === 'Toyota Sera' && c.year === 1991
+    (c) => c.name === 'Mercedes-Benz C 63 AMG Coupé Black Series' && c.year === 2012
   )!;
   assert.deepEqual(c63Bs.availableEngines, [
     'Stock Engine',
@@ -2013,9 +2013,9 @@ test('Auto-Build never overrides calculated PI, and legacy overrides cannot forc
   } = await import('./tuningCalculations');
 
   const car = INITIAL_CARS.find(
-    (c) => c.name === 'Mercedes-Benz C 63 AMG Coupé Black Series' && c.year === 2012
+    (c) => c.name === 'Toyota Sera' && c.year === 1991
   );
-  assert.ok(car, '2012 Mercedes-Benz C 63 AMG Coupé Black Series must exist');
+  assert.ok(car, '1991 Toyota Sera must exist');
 
   const autoBuild = autoBuildToTargetClass(car, 'S1', 'forzafire', 'circuit');
   assert.equal(
