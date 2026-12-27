@@ -2226,21 +2226,68 @@ export function normalizeCarPassDate(rawDate?: string): { date?: string; label?:
   const cleaned = cleanHtmlText(rawDate.replace(/<[^>]+>/g, '')).trim();
   if (!cleaned) return {};
 
-  if (/^\d{4}-\d{2}-\d{2}$/.test(cleaned)) {
+  if (/^\\d{4}-\\d{2}-\\d{2}$/.test(cleaned)) {
     return { date: cleaned, label: cleaned };
+  }
+
+  const monthNames = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'
+  ];
+
+  // Build calendar dates in UTC from explicit date parts. Date.parse("May 19, 2026")
+  // may interpret midnight in the machine's local timezone, which can shift the
+  // ISO date to the previous day in positive UTC offsets (for example, Hungary).
+  const fromParts = (year: number, monthIndex: number, day: number) => {
+    const utcDate = new Date(Date.UTC(year, monthIndex, day));
+    if (
+      utcDate.getUTCFullYear() !== year ||
+      utcDate.getUTCMonth() !== monthIndex ||
+      utcDate.getUTCDate() !== day
+    ) {
+      return undefined;
+    }
+
+    const date = `${String(year).padStart(4, '0')}-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    const label = `${monthNames[monthIndex]} ${day}, ${year}`;
+    return { date, label };
+  };
+
+  const resolveMonth = (value: string) => {
+    const normalized = value.toLowerCase().replace(/\\.$/, '');
+    return monthNames.findIndex(
+      (month) =>
+        month.toLowerCase() === normalized ||
+        month.slice(0, 3).toLowerCase() === normalized
+    );
+  };
+
+  // English Wiki date formats: "August 27, 2026", "Aug. 27, 2026",
+  // and "27 August 2026". Parse these as calendar dates, not instants.
+  const monthFirst = cleaned.match(/^([A-Za-z]+)\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?[,]?\\s+(\\d{4})$/i);
+  const dayFirst = cleaned.match(/^(\\d{1,2})(?:st|nd|rd|th)?\\s+([A-Za-z]+)\\.?[,]?\\s+(\\d{4})$/i);
+  const namedDate = monthFirst
+    ? { month: monthFirst[1], day: Number(monthFirst[2]), year: Number(monthFirst[3]) }
+    : dayFirst
+    ? { month: dayFirst[2], day: Number(dayFirst[1]), year: Number(dayFirst[3]) }
+    : undefined;
+
+  if (namedDate) {
+    const monthIndex = resolveMonth(namedDate.month);
+    if (monthIndex >= 0) {
+      return fromParts(namedDate.year, monthIndex, namedDate.day) || { label: cleaned };
+    }
   }
 
   const parsed = Date.parse(cleaned);
   if (!isNaN(parsed)) {
     const d = new Date(parsed);
-    const iso = d.toISOString().split('T')[0];
-    const monthNames = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
-    ];
-    const label = `${monthNames[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
-    return { date: iso, label };
+    // Keep the parsed calendar date in local time for any other supported
+    // formats, rather than mixing local Date.parse() with UTC getters.
+    const normalized = fromParts(d.getFullYear(), d.getMonth(), d.getDate());
+    return normalized || { label: cleaned };
   }
+
   return { label: cleaned };
 }
 
