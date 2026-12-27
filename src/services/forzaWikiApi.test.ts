@@ -8,6 +8,7 @@ import {
   parseForzaWikiContent,
   normalizeWikiImageUrl,
   extractImageFromParsePayload,
+  parseWikiConversionsSection,
 } from './forzaWikiApi';
 import { INITIAL_CARS } from '../data/cars';
 
@@ -288,6 +289,42 @@ FH6_Peugeot_207_Super_2000.png|Forza Horizon 6
   assert.equal(parsed.ha, 5.8);
   assert.equal(parsed.of, 8.3);
   assert.ok(parsed.imageUrl?.includes('FH6_Peugeot_207_Super_2000.png'));
+});
+
+test('Forza Wiki parser preserves the X performance class across CarStats, fallback wikitext, and HTML badges', () => {
+  const carStats = parseForzaWikiContent('', '{{CarStats|fh6|pi=X 999|speed=10|handling=10}}', 'X-class test');
+  assert.ok(carStats);
+  assert.equal(carStats.pi, 'X 999');
+  assert.equal(carStats.piClass, 'X');
+
+  const fallback = parseForzaWikiContent('', '{{Infobox Car|pi = X 999}}', 'X fallback test');
+  assert.ok(fallback);
+  assert.equal(fallback.pi, 'X 999');
+  assert.equal(fallback.piClass, 'X');
+
+  const html = '<table class="fh6"><tr><td><b>X 999</b></td></tr></table>';
+  const htmlParsed = parseForzaWikiContent(html, '', 'X HTML test');
+  assert.ok(htmlParsed);
+  assert.equal(htmlParsed.pi, 'X 999');
+  assert.equal(htmlParsed.piClass, 'X');
+});
+
+test('Forza Wiki conversion parser retains car-specific engine, drivetrain, and aspiration options', () => {
+  const wikitext = `
+{{CarConversions|eng
+| fh6 = [[2.0L I4|2.0L I4]], [[3.0L V6|3.0L V6]]
+}}
+{{CarConversions|drive
+| fh6 = AWD, RWD
+}}
+{{CarConversions|asp
+| fh6 = Single Turbo, Centrifugal Supercharger
+}}
+`;
+  const conversions = parseWikiConversionsSection('', wikitext);
+  assert.deepEqual(conversions.availableEngines, ['Stock Engine', '2.0L I4', '3.0L V6']);
+  assert.deepEqual(conversions.availableDrivetrains, ['Stock', 'AWD', 'RWD']);
+  assert.deepEqual(conversions.availableAspirations, ['Stock Aspiration', 'Single Turbo', 'Centrifugal Supercharger']);
 });
 
 test('INITIAL_CARS contains corrected metadata and CDN URLs for Mazda MX-5 Cup, Peugeot 207 Super 2000, and Ford Mustang GTD', () => {
