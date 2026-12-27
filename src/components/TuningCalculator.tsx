@@ -98,7 +98,7 @@ export const TUNING_TAB_NAMES = [
   'DIFFERENTIAL',
 ];
 
-const TARGET_CLASSES: PIClass[] = ['D', 'C', 'B', 'A', 'S1', 'S2', 'R'];
+const TARGET_CLASSES: PIClass[] = ['D', 'C', 'B', 'A', 'S1', 'S2', 'R', 'X'];
 
 export const TuningCalculator: React.FC<TuningCalculatorProps> = ({
   car,
