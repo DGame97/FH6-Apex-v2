@@ -2226,7 +2226,7 @@ export function normalizeCarPassDate(rawDate?: string): { date?: string; label?:
   const cleaned = cleanHtmlText(rawDate.replace(/<[^>]+>/g, '')).trim();
   if (!cleaned) return {};
 
-  if (/^\\d{4}-\\d{2}-\\d{2}$/.test(cleaned)) {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(cleaned)) {
     return { date: cleaned, label: cleaned };
   }
 
@@ -2254,7 +2254,7 @@ export function normalizeCarPassDate(rawDate?: string): { date?: string; label?:
   };
 
   const resolveMonth = (value: string) => {
-    const normalized = value.toLowerCase().replace(/\\.$/, '');
+    const normalized = value.toLowerCase().replace(/\.$/, '');
     return monthNames.findIndex(
       (month) =>
         month.toLowerCase() === normalized ||
@@ -2264,8 +2264,8 @@ export function normalizeCarPassDate(rawDate?: string): { date?: string; label?:
 
   // English Wiki date formats: "August 27, 2026", "Aug. 27, 2026",
   // and "27 August 2026". Parse these as calendar dates, not instants.
-  const monthFirst = cleaned.match(/^([A-Za-z]+)\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?[,]?\\s+(\\d{4})$/i);
-  const dayFirst = cleaned.match(/^(\\d{1,2})(?:st|nd|rd|th)?\\s+([A-Za-z]+)\\.?[,]?\\s+(\\d{4})$/i);
+  const monthFirst = cleaned.match(/^([A-Za-z]+)\.?\s+(\d{1,2})(?:st|nd|rd|th)?[,]?\s+(\d{4})$/i);
+  const dayFirst = cleaned.match(/^(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]+)\.?[,]?\s+(\d{4})$/i);
   const namedDate = monthFirst
     ? { month: monthFirst[1], day: Number(monthFirst[2]), year: Number(monthFirst[3]) }
     : dayFirst
