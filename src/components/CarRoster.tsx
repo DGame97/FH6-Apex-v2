@@ -31,6 +31,7 @@ import {
   getCarUnlockCountdown,
   formatHungaryTimeLabel,
   isFestivalPlaylistCar,
+  getFestivalPlaylistBadgeStatus,
 } from '../services/festivalPlaylistService';
 import { getDirectWikiImageUrl } from '../services/forzaWikiApi';
 import { useInputMode } from '../hooks/useInputMode';
@@ -197,6 +198,10 @@ export const CarRoster: React.FC<CarRosterProps> = ({
     }
     return sortedCars[0];
   }, [selectedCarProp, selectedCarId, sortedCars]);
+
+  const activeFestivalBadgeStatus = activeCar?.festivalPlaylistSeries
+    ? getFestivalPlaylistBadgeStatus(activeCar)
+    : undefined;
 
   // 2. Manufacturer & Country counts
   const { manufacturers, makeCounts, countries, countryCounts } = useMemo(
@@ -1148,11 +1153,36 @@ export const CarRoster: React.FC<CarRosterProps> = ({
                 </div>
                 {activeCar.festivalPlaylistSeries && (
                   <div className="mt-1.5 flex items-center gap-1.5 flex-wrap">
-                    <span className="px-1.5 py-0.5 text-[9px] font-mono font-black uppercase bg-[#D4FF00] text-black border border-black/20">
+                    <span
+                      data-testid="active-festival-playlist-badge"
+                      title={
+                        activeFestivalBadgeStatus === 'LIVE'
+                          ? 'Festival Playlist reward is live now'
+                          : activeFestivalBadgeStatus === 'UPCOMING'
+                          ? 'Festival Playlist reward is upcoming'
+                          : 'Festival Playlist reward has ended'
+                      }
+                      className={`px-1.5 py-0.5 text-[9px] font-mono font-black uppercase border ${
+                        activeFestivalBadgeStatus === 'PAST'
+                          ? 'bg-zinc-300 text-zinc-500 border-zinc-400 dark:bg-zinc-800 dark:text-zinc-500 dark:border-zinc-600'
+                          : 'bg-[#D4FF00] text-black border-black/20'
+                      } ${
+                        activeFestivalBadgeStatus === 'LIVE'
+                          ? 'animate-pulse motion-reduce:animate-none'
+                          : ''
+                      }`}
+                    >
                       FESTIVAL PLAYLIST · SERIES {activeCar.festivalPlaylistSeries}
+                      {activeFestivalBadgeStatus === 'LIVE' ? ' · LIVE' : ''}
                     </span>
                     {activeCar.festivalPlaylistSeason && (
-                      <span className="text-[10px] font-mono text-[#FF006E] font-bold">
+                      <span
+                        className={`text-[10px] font-mono font-bold ${
+                          activeFestivalBadgeStatus === 'PAST'
+                            ? 'text-zinc-500 dark:text-zinc-500'
+                            : 'text-[#FF006E]'
+                        }`}
+                      >
                         {activeCar.festivalPlaylistSeason}
                       </span>
                     )}
@@ -1429,6 +1459,9 @@ export const CarRoster: React.FC<CarRosterProps> = ({
                 const makeName = car.make || extractManufacturer(car.name);
                 const carClass = car.piClass || extractPIClass(car.pi);
                 const carPiNum = extractPINumber(car.pi);
+                const playlistBadgeStatus = car.festivalPlaylistSeries
+                  ? getFestivalPlaylistBadgeStatus(car)
+                  : undefined;
 
                 return (
                   <button
@@ -1477,8 +1510,27 @@ export const CarRoster: React.FC<CarRosterProps> = ({
                         theme={theme}
                       />
                       {car.festivalPlaylistSeries ? (
-                        <span className="absolute top-1 right-1 px-1.5 py-0.5 text-[9px] font-mono font-black uppercase tracking-wider bg-black/90 text-[#D4FF00] border border-[#FF006E] shadow-sm z-10 pointer-events-none">
+                        <span
+                          data-testid={`festival-playlist-badge-${car.id}`}
+                          title={
+                            playlistBadgeStatus === 'LIVE'
+                              ? 'Festival Playlist reward is live now'
+                              : playlistBadgeStatus === 'UPCOMING'
+                              ? 'Festival Playlist reward is upcoming'
+                              : 'Festival Playlist reward has ended'
+                          }
+                          className={`absolute top-1 right-1 px-1.5 py-0.5 text-[9px] font-mono font-black uppercase tracking-wider shadow-sm z-10 pointer-events-none border ${
+                            playlistBadgeStatus === 'PAST'
+                              ? 'bg-zinc-800/95 text-zinc-400 border-zinc-500'
+                              : 'bg-black/90 text-[#D4FF00] border-[#FF006E]'
+                          } ${
+                            playlistBadgeStatus === 'LIVE'
+                              ? 'animate-pulse motion-reduce:animate-none'
+                              : ''
+                          }`}
+                        >
                           S{car.festivalPlaylistSeries} PLAYLIST
+                          {playlistBadgeStatus === 'LIVE' ? ' · LIVE' : ''}
                         </span>
                       ) : car.dlcPack === 'Car Pass' ? (
                         <span className="absolute top-1 right-1 px-1.5 py-0.5 text-[9px] font-mono font-black uppercase tracking-wider bg-black/90 text-[#38BDF8] border border-[#0284C7] shadow-sm z-10 pointer-events-none">
