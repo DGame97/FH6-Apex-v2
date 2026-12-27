@@ -110,6 +110,42 @@ test('Festival Playlist badge status distinguishes archived, live, and upcoming 
   assert.equal(getFestivalPlaylistBadgeStatus(upcoming, now), 'UPCOMING');
 });
 
+test('Festival Playlist badge parser safely normalizes all season labels', () => {
+  const cases = [
+    {
+      carName: "Porsche #65 Rothsport Racing 911 'Desert Flyer'",
+      year: 1989,
+      series: 8,
+      label: 'SPRING — Series 8',
+      now: '2026-12-28T12:00:00Z',
+      expected: 'LIVE',
+    },
+    {
+      carName: 'Toyota 4Runner TRD Pro',
+      year: 2025,
+      series: 8,
+      label: 'WINTER — Series 8',
+      now: '2026-12-20T12:00:00Z',
+      expected: 'LIVE',
+    },
+  ] as const;
+
+  for (const item of cases) {
+    const car = {
+      ...INITIAL_CARS[0],
+      name: item.carName,
+      year: item.year,
+      festivalPlaylistSeries: item.series,
+      festivalPlaylistSeason: item.label,
+    };
+    assert.equal(
+      getFestivalPlaylistBadgeStatus(car, new Date(item.now)),
+      item.expected,
+      `Expected ${item.label} to resolve without a missing regex capture`
+    );
+  }
+});
+
 test('Festival Playlist badge status changes exactly at its UTC unlock and season reset', () => {
   const springReward = {
     ...INITIAL_CARS[0],
