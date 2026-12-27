@@ -1302,7 +1302,8 @@ export function parseForzaWikiContent(
     if (num <= 700) return 'A';
     if (num <= 800) return 'S1';
     if (num <= 900) return 'S2';
-    return 'R';
+    if (num <= 998) return 'R';
+    return 'X';
   };
 
   if (wikitext) {
@@ -1334,7 +1335,7 @@ export function parseForzaWikiContent(
           if (!isNaN(piNum)) {
             const rawCls = namedPi[1]?.toUpperCase() as PIClass | undefined;
             parsedPiClass = rawCls
-              ? ((rawCls === ('X' as any) ? 'R' : rawCls) as PIClass)
+              ? (rawCls as PIClass)
               : deriveClassFromPiNumber(piNum);
             parsedPi = `${parsedPiClass} ${piNum}`;
           }
@@ -1378,7 +1379,7 @@ export function parseForzaWikiContent(
       if (wtPiMatch) {
         const cls = wtPiMatch[1].toUpperCase() as PIClass;
         const num = parseInt(wtPiMatch[2], 10);
-        parsedPiClass = cls === 'X' ? 'R' : cls;
+        parsedPiClass = cls;
         parsedPi = `${parsedPiClass} ${num}`;
       } else {
         const wtPiNumOnly = wikitext.match(/(?:pi|class|index)\s*=\s*(\d{3})\b/i);
@@ -1422,7 +1423,7 @@ export function parseForzaWikiContent(
       if (piBadgeMatch) {
         const cls = piBadgeMatch[1].toUpperCase() as PIClass;
         const num = parseInt(piBadgeMatch[2], 10);
-        parsedPiClass = cls === 'X' ? 'R' : cls;
+        parsedPiClass = cls;
         parsedPi = `${parsedPiClass} ${num}`;
       }
     }
