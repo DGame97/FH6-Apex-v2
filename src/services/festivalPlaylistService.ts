@@ -850,7 +850,7 @@ export function getFestivalPlaylistBadgeStatus(
   const normalizedSeason = isOverallReward
     ? 'Series'
     : seasonMatch
-    ? (seasonMatch[1][0].toUpperCase() + seasonMatch[1].slice(1).toLowerCase()) as Season
+    ? (seasonMatch[0][0].toUpperCase() + seasonMatch[0].slice(1).toLowerCase()) as Season
     : undefined;
 
   const entry =
