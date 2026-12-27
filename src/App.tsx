@@ -8,6 +8,7 @@ import {
   getCarPassInfo,
   getOfficialCarConversions,
 } from './data/cars';
+import { formatClassCapsLabel } from './utils/piClassOptions';
 import { ActiveTab, SavedTune } from './types';
 import {
   Discipline,
@@ -990,7 +991,7 @@ export function App() {
               isLight ? 'text-zinc-600' : 'text-zinc-400'
             }`}
           >
-            <span>Class Caps: D 400 · C 500 · B 600 · A 700 · S1 800 · S2 900 · R 998</span>
+            <span>Class Caps: {formatClassCapsLabel()}</span>
             <span className="hidden sm:inline">·</span>
             <span
               className={`font-bold tabular-nums ${
