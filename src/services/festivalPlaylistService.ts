@@ -846,7 +846,7 @@ export function getFestivalPlaylistBadgeStatus(
 
   const seasonLabel = car.festivalPlaylistSeason || '';
   const isOverallReward = /overall reward/i.test(seasonLabel);
-  const seasonMatch = seasonLabel.match(/\\b(Summer|Autumn|Winter|Spring)\\b/i);
+  const seasonMatch = seasonLabel.match(/Summer|Autumn|Winter|Spring/i);
   const normalizedSeason = isOverallReward
     ? 'Series'
     : seasonMatch
