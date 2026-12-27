@@ -822,6 +822,54 @@ export function isFestivalPlaylistCar(car: Car, now: Date = new Date()): boolean
   );
 }
 
+
+export type FestivalPlaylistBadgeStatus = 'PAST' | 'LIVE' | 'UPCOMING';
+
+/**
+ * Resolve a car's stored playlist appearance against the live Festival schedule.
+ * Overall Series rewards stay LIVE for the full four-week Series; seasonal rewards
+ * are LIVE only during their matching seven-day season window.
+ */
+export function getFestivalPlaylistBadgeStatus(
+  car: Pick<Car, 'name' | 'year' | 'festivalPlaylistSeries' | 'festivalPlaylistSeason'>,
+  now: Date = new Date()
+): FestivalPlaylistBadgeStatus | undefined {
+  if (!car.festivalPlaylistSeries) return undefined;
+
+  const matchingSeriesEntries = FESTIVAL_PLAYLIST_SCHEDULE.filter(
+    (entry) =>
+      entry.carName.toLowerCase() === car.name.toLowerCase() &&
+      entry.year === car.year &&
+      entry.seriesNumber === car.festivalPlaylistSeries
+  );
+  if (matchingSeriesEntries.length === 0) return undefined;
+
+  const seasonLabel = car.festivalPlaylistSeason || '';
+  const isOverallReward = /overall reward/i.test(seasonLabel);
+  const seasonMatch = seasonLabel.match(/Summer|Autumn|Winter|Spring/i);
+  const normalizedSeason = isOverallReward
+    ? 'Series'
+    : seasonMatch
+    ? (seasonMatch[1][0].toUpperCase() + seasonMatch[1].slice(1).toLowerCase()) as Season
+    : undefined;
+
+  const entry =
+    matchingSeriesEntries.find((candidate) => candidate.season === normalizedSeason) ||
+    [...matchingSeriesEntries].sort(
+      (a, b) => Date.parse(a.unlockUtc) - Date.parse(b.unlockUtc)
+    )[matchingSeriesEntries.length - 1];
+
+  if (now.getTime() < Date.parse(entry.unlockUtc)) return 'UPCOMING';
+
+  const active = getCurrentActivePlaylist(now);
+  const isActiveSeries = active.isCurrent && active.activeSeries.seriesNumber === entry.seriesNumber;
+  const isActiveSeason =
+    entry.season === 'Series' ||
+    active.activeSeason.season.toLowerCase() === entry.season.toLowerCase();
+
+  return isActiveSeries && isActiveSeason ? 'LIVE' : 'PAST';
+}
+
 /**
  * Automatically checks all scheduled Festival Playlist cars against the current time.
  * Any car whose Thursday 14:30 UTC (15:30 Hungary CET / 16:30 CEST) unlock timestamp has passed
