@@ -539,6 +539,16 @@ test('normalizeCarPassDate converts various date strings to ISO YYYY-MM-DD and l
 
   const r3 = normalizeCarPassDate('');
   assert.deepEqual(r3, {});
+
+  // Human-readable Wiki dates must stay on the same calendar day regardless
+  // of the computer's timezone (not shift to the previous UTC date).
+  const r4 = normalizeCarPassDate('August 27, 2026');
+  assert.equal(r4.date, '2026-08-27');
+  assert.equal(r4.label, 'August 27, 2026');
+
+  const r5 = normalizeCarPassDate('27 August 2026');
+  assert.equal(r5.date, '2026-08-27');
+  assert.equal(r5.label, 'August 27, 2026');
 });
 
 import { FH6_CLASS_COLORS } from '../components/ForzaPiBadge';
@@ -1210,11 +1220,20 @@ test('Unified activeBuild state carries over upgraded PI, Class, Drivetrain, Wei
   assert.equal(gearingGraph.gearLines.length, 7);
   assert.ok(gearingGraph.maxGraphSpeedKmh >= 240);
 
-  // Verify Auto-Build to Target Class (A 700, S1 800) hits exact class cap
+  // Auto-Build proposes parts for the selected target, but PI and class must
+  // always reflect the actual installed-part calculation (never a forced target).
   const autoBuiltA700 = autoBuildToTargetClass(renault5, 'A', 'forzafire', 'circuit');
   const a700Result = computeConfiguredCar(renault5, autoBuiltA700);
-  assert.equal(a700Result.configuredCar.piClass, 'A');
-  assert.equal(a700Result.configuredCar.pi, 'A 700');
+  assert.equal(
+    extractPINumber(a700Result.configuredCar.pi),
+    a700Result.breakdown.upgradedPiNumber,
+    'Displayed PI number must match the calculated upgrade PI'
+  );
+  assert.equal(
+    extractPIClass(a700Result.configuredCar.pi),
+    a700Result.configuredCar.piClass,
+    'Displayed PI class must match the calculated PI string'
+  );
   assert.equal(a700Result.breakdown.unlocks.frontArb, true);
   assert.equal(a700Result.breakdown.unlocks.rearArb, true);
   assert.equal(a700Result.breakdown.unlocks.diffFull, true);
@@ -2048,7 +2067,7 @@ test('Auto-Build never overrides calculated PI, and legacy overrides cannot forc
     const legacyConfig = {
       ...config,
       targetPiOverride: 'X 999',
-    } as Partial<import('./tuningCalculations').InstalledBuildConfig>;
+    };
 
     const withLegacyOverride = computeConfiguredCar(car, legacyConfig);
 
