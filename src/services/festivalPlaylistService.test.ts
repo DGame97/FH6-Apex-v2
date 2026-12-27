@@ -12,6 +12,7 @@ import {
   getCarUnlockCountdown,
   formatHungaryTimeLabel,
   getFestivalPlaylistScheduleWithStatus,
+  getFestivalPlaylistBadgeStatus,
 } from './festivalPlaylistService';
 
 test('Festival Playlist unlock boundary respects Thursday 14:30 UTC for Series 8 & Series 9', () => {
@@ -76,6 +77,59 @@ test('getCurrentSeasonHeadlineReward and getNextUpcomingReward track Series 8 Su
   assert.equal(nextDrop.carName, 'Ford F-150 SVT Raptor');
   assert.equal(nextDrop.series, 'Series 8');
   assert.equal(nextDrop.season, 'Autumn');
+});
+
+test('Festival Playlist badge status distinguishes archived, live, and upcoming rewards', () => {
+  const now = new Date('2026-12-28T12:00:00Z');
+  const template = INITIAL_CARS[0];
+
+  const archived = {
+    ...template,
+    name: 'Bentley Continental GT Speed',
+    year: 2025,
+    festivalPlaylistSeries: 5,
+    festivalPlaylistSeason: 'Series 5 Overall Reward',
+  };
+  const live = {
+    ...template,
+    name: "Porsche #65 Rothsport Racing 911 'Desert Flyer'",
+    year: 1989,
+    festivalPlaylistSeries: 8,
+    festivalPlaylistSeason: 'SPRING — Series 8',
+  };
+  const upcoming = {
+    ...template,
+    name: 'Subaru Forester STi Version',
+    year: 2005,
+    festivalPlaylistSeries: 9,
+    festivalPlaylistSeason: 'Series 9 Overall Reward',
+  };
+
+  assert.equal(getFestivalPlaylistBadgeStatus(archived, now), 'PAST');
+  assert.equal(getFestivalPlaylistBadgeStatus(live, now), 'LIVE');
+  assert.equal(getFestivalPlaylistBadgeStatus(upcoming, now), 'UPCOMING');
+});
+
+test('Festival Playlist badge status changes exactly at its UTC unlock and season reset', () => {
+  const springReward = {
+    ...INITIAL_CARS[0],
+    name: "Porsche #65 Rothsport Racing 911 'Desert Flyer'",
+    year: 1989,
+    festivalPlaylistSeries: 8,
+    festivalPlaylistSeason: 'SPRING — Series 8',
+  };
+  assert.equal(
+    getFestivalPlaylistBadgeStatus(springReward, new Date('2026-12-24T14:29:59Z')),
+    'UPCOMING'
+  );
+  assert.equal(
+    getFestivalPlaylistBadgeStatus(springReward, new Date('2026-12-24T14:30:00Z')),
+    'LIVE'
+  );
+  assert.equal(
+    getFestivalPlaylistBadgeStatus(springReward, new Date('2026-12-31T14:30:00Z')),
+    'PAST'
+  );
 });
 
 test('syncFestivalPlaylistCars unlocks Series 1-8 Summer rewards, enriches metadata, and stays idempotent', async () => {
