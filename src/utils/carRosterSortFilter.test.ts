@@ -110,6 +110,27 @@ test('upgradeWikiImageResolution upgrades scale-to-width-down, smart, and thumbn
   );
 });
 
+test('Autoshow class filtering supports X-class vehicles', () => {
+  const xClassCar = {
+    ...INITIAL_CARS[0],
+    id: 'qol-x-class-filter-fixture',
+    pi: 'X 999',
+    piClass: 'X' as const,
+  };
+
+  const filtered = filterRosterCars([xClassCar], {
+    searchQuery: '',
+    selectedMake: 'ALL',
+    selectedDlcFilter: 'ALL',
+    selectedClasses: ['X'],
+    selectedDrives: [],
+    selectedEnginePositions: [],
+    selectedCountry: 'ALL',
+  });
+
+  assert.deepEqual(filtered.map((car) => car.id), ['qol-x-class-filter-fixture']);
+});
+
 test('sortRosterCars car-pass-release orders Car Pass vehicles chronologically from Week 1 to latest drop', () => {
   const carPassOnly = filterRosterCars(INITIAL_CARS, {
     searchQuery: '',
