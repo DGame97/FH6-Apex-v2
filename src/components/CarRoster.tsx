@@ -1160,7 +1160,9 @@ export const CarRoster: React.FC<CarRosterProps> = ({
                           ? 'Festival Playlist reward is live now'
                           : activeFestivalBadgeStatus === 'UPCOMING'
                           ? 'Festival Playlist reward is upcoming'
-                          : 'Festival Playlist reward has ended'
+                          : activeFestivalBadgeStatus === 'PAST'
+                          ? 'Festival Playlist reward has ended'
+                          : 'Festival Playlist schedule status unavailable'
                       }
                       className={`px-1.5 py-0.5 text-[9px] font-mono font-black uppercase border ${
                         activeFestivalBadgeStatus === 'PAST'
@@ -1181,7 +1183,7 @@ export const CarRoster: React.FC<CarRosterProps> = ({
                       <span
                         className={`text-[10px] font-mono font-bold ${
                           activeFestivalBadgeStatus === 'PAST'
-                            ? 'text-zinc-500 dark:text-zinc-500'
+                            ? 'text-zinc-500'
                             : 'text-[#FF006E]'
                         }`}
                       >
@@ -1519,7 +1521,9 @@ export const CarRoster: React.FC<CarRosterProps> = ({
                               ? 'Festival Playlist reward is live now'
                               : playlistBadgeStatus === 'UPCOMING'
                               ? 'Festival Playlist reward is upcoming'
-                              : 'Festival Playlist reward has ended'
+                              : playlistBadgeStatus === 'PAST'
+                              ? 'Festival Playlist reward has ended'
+                              : 'Festival Playlist schedule status unavailable'
                           }
                           className={`absolute top-1 right-1 px-1.5 py-0.5 text-[9px] font-mono font-black uppercase tracking-wider shadow-sm z-10 pointer-events-none border ${
                             playlistBadgeStatus === 'PAST'
