@@ -35,6 +35,7 @@ import {
 import { getDirectWikiImageUrl } from '../services/forzaWikiApi';
 import { useInputMode } from '../hooks/useInputMode';
 import { FestivalScheduleModal } from './FestivalScheduleModal';
+import { PI_CLASS_OPTIONS } from '../utils/piClassOptions';
 import {
   CarSortOption,
   sortRosterCars,
@@ -46,7 +47,7 @@ import {
 export type { CarSortOption };
 export { upgradeWikiImageResolution };
 
-const FILTER_CLASSES: PIClass[] = ['D', 'C', 'B', 'A', 'S1', 'S2', 'R'];
+const FILTER_CLASSES: PIClass[] = [...PI_CLASS_OPTIONS];
 const FILTER_DRIVES: Drivetrain[] = ['FWD', 'RWD', 'AWD'];
 const FILTER_ENGINE_POSITIONS: EnginePosition[] = ['Front', 'Mid', 'Rear'];
 

@@ -282,9 +282,6 @@ export const BuildConfiguratorBar: React.FC<BuildConfiguratorBarProps> = ({
               >
                 Active Build Conversions &amp; Upgrades
               </h2>
-              <span className="px-2 py-0.5 rounded-none text-[10px] font-mono font-black bg-[#FF006E] text-white uppercase tracking-wider">
-                5-Slot Sync · Upgrade Shop ↔ Tuner
-              </span>
             </div>
             <p className={`text-[11px] mt-0.5 ${isLight ? 'text-zinc-600' : 'text-zinc-400'}`}>
               Per-car Conversions, Engine Swaps, Aspiration &amp; Weight Reduction dynamically recalculate Mass (kg), Front Balance (%F), Dyno Power, and all 9 Tuning Modules.
