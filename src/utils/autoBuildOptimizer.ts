@@ -23,7 +23,10 @@ export interface AutoBuildOptimizationResult {
   targetCap: number;
   calculatedPi: number;
   calculatedClass: PIClass;
+  /** True when the calculated PI does not exceed the requested class ceiling. */
   withinTarget: boolean;
+  /** True when the result is in the requested class, not merely a lower class. */
+  inTargetClass: boolean;
   /** Positive means unused PI remains; negative means the target could not be met. */
   remainingPi: number;
   evaluatedCandidates: number;
@@ -135,11 +138,19 @@ function scoreBuildQuality(car: Car, configuredCar: Car, discipline: Discipline)
  * over-cap, prefer progressively lower PI until it becomes legal. Once a valid
  * build is found, never replace it with an over-cap candidate.
  */
-function compareCandidates(a: Candidate, b: Candidate, cap: number): number {
+function compareCandidates(
+  a: Candidate,
+  b: Candidate,
+  cap: number,
+  targetClass: PIClass
+): number {
   const aValid = a.pi <= cap;
   const bValid = b.pi <= cap;
 
   if (aValid !== bValid) return aValid ? 1 : -1;
+  if (aValid && bValid && (a.piClass === targetClass) !== (b.piClass === targetClass)) {
+    return a.piClass === targetClass ? 1 : -1;
+  }
   if (a.pi !== b.pi) return aValid ? a.pi - b.pi : b.pi - a.pi;
   if (Math.abs(a.quality - b.quality) > 0.000001) return a.quality - b.quality;
   if (a.cost !== b.cost) return b.cost - a.cost;
@@ -204,7 +215,7 @@ export function optimizeAutoBuildToTargetClass(
   for (const seed of seeds) {
     const startEvaluationCount = evaluatedCandidates;
     let current = evaluate({ ...DEFAULT_INSTALLED_BUILD_CONFIG, ...seed });
-    if (!best || compareCandidates(current, best, targetCap) > 0) best = current;
+    if (!best || compareCandidates(current, best, targetCap, targetClass) > 0) best = current;
 
     for (let pass = 0; pass < maxPasses; pass += 1) {
       if (evaluatedCandidates - startEvaluationCount >= perStartBudget) break;
@@ -232,10 +243,10 @@ export function optimizeAutoBuildToTargetClass(
             );
             const candidate = evaluate(nextConfig);
 
-            if (compareCandidates(candidate, categoryBest, targetCap) > 0) {
+            if (compareCandidates(candidate, categoryBest, targetCap, targetClass) > 0) {
               categoryBest = candidate;
             }
-            if (!best || compareCandidates(candidate, best, targetCap) > 0) {
+            if (!best || compareCandidates(candidate, best, targetCap, targetClass) > 0) {
               best = candidate;
             }
             if (best.pi === targetCap) break;
@@ -244,7 +255,7 @@ export function optimizeAutoBuildToTargetClass(
           if (categoryBest.key !== current.key) {
             current = categoryBest;
             changedThisPass = true;
-            if (!best || compareCandidates(current, best, targetCap) > 0) {
+            if (!best || compareCandidates(current, best, targetCap, targetClass) > 0) {
               best = current;
             }
           }
@@ -270,6 +281,7 @@ export function optimizeAutoBuildToTargetClass(
     calculatedPi: finalCandidate.pi,
     calculatedClass: finalCandidate.piClass,
     withinTarget: finalCandidate.pi <= targetCap,
+    inTargetClass: finalCandidate.piClass === targetClass,
     remainingPi: targetCap - finalCandidate.pi,
     evaluatedCandidates,
     completedPasses,
