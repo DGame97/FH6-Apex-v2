@@ -1,0 +1,6 @@
+{
+  "name": "FH6 Apex - Forza Horizon 6 Tuning & Upgrade Assistant",
+  "description": "Comprehensive metric tuning calculator, vehicle database, upgrade advisor, and telemetry assistant for Forza Horizon 6.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

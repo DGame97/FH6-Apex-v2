@@ -1,0 +1,890 @@
+import {
+  Car,
+  Drivetrain,
+  PIClass,
+  FH6_CLASS_PI_CAPS,
+  computeFallbackTelemetry,
+  lookupEngineSwapSpec,
+  EngineSwapSpec,
+  extractPINumber,
+} from '../data/cars';
+
+export type Discipline =
+  | 'circuit'
+  | 'street'
+  | 'touge'
+  | 'rally'
+  | 'offroad'
+  | 'drift'
+  | 'drag';
+export type BuildPhilosophy = 'purist' | 'forzafire';
+export type PuristTireCompound =
+  | 'rally'
+  | 'semi-slick'
+  | 'street'
+  | 'drift'
+  | 'vintage'
+  | 'slick'
+  | 'offroad-cc';
+
+export type DrivetrainSwapOption = 'stock' | 'AWD' | 'RWD';
+export type AspirationSwapOption =
+  | 'stock'
+  | 'single-turbo'
+  | 'twin-turbo'
+  | 'pd-supercharger'
+  | 'centrifugal';
+
+export type InductionUpgradeOption =
+  | 'stock'
+  | 'street-manifold'
+  | 'sport-manifold'
+  | 'race-manifold'
+  | 'street-turbo'
+  | 'sport-turbo'
+  | 'race-turbo'
+  | 'race-antilag-turbo'
+  | 'street-supercharger'
+  | 'sport-supercharger'
+  | 'race-supercharger';
+
+export type ActiveAspirationCategory = 'na' | 'turbo' | 'supercharged';
+export type WeightReductionTier = 'stock' | 'street' | 'sport' | 'race';
+export type StandardPartTier = 'stock' | 'street' | 'sport' | 'race';
+export type TransmissionPartOption =
+  | 'stock'
+  | 'street'
+  | 'sport'
+  | 'race-6'
+  | 'race-7'
+  | 'race-8'
+  | 'race-9'
+  | 'race-10';
+export type DifferentialPartOption =
+  | 'stock'
+  | 'sport'
+  | 'race'
+  | 'rally'
+  | 'offroad'
+  | 'drift';
+export type SpringsPartOption =
+  | 'stock'
+  | 'street'
+  | 'sport'
+  | 'race'
+  | 'rally'
+  | 'offroad'
+  | 'drift';
+export type ShopTireCompoundOption =
+  | 'stock'
+  | 'street'
+  | 'sport'
+  | 'rally'
+  | 'semi-slick'
+  | 'slick'
+  | 'drift'
+  | 'drag'
+  | 'offroad-cc'
+  | 'vintage'
+  | 'snow';
+export type RimStyleOption =
+  | 'stock'
+  | 'sport-cast'
+  | 'multi-piece'
+  | 'specialized-heavy'
+  | 'forged-race';
+
+export interface InstalledBuildConfig {
+  drivetrainSwap: DrivetrainSwapOption;
+  customDrivetrainWeightDeltaKg?: number | null;
+  engineSwap: string;
+  aspirationSwap: AspirationSwapOption;
+  inductionUpgrade: InductionUpgradeOption;
+  weightReduction: WeightReductionTier;
+  tameTailHappyRwd: boolean;
+  bodyKit?: 'stock' | 'widebody';
+  frontBumper?: 'stock' | 'street' | 'sport' | 'race';
+  rearWing?: 'stock' | 'street' | 'sport' | 'race';
+  rearBumper?: 'stock' | 'street' | 'race';
+  sideSkirts?: 'stock' | 'street' | 'sport';
+  hood?: 'stock' | 'street' | 'race';
+  tireCompound?: ShopTireCompoundOption;
+  frontTireWidthStep?: number;
+  rearTireWidthStep?: number;
+  rimStyle?: RimStyleOption;
+  frontRimSizeStep?: number;
+  rearRimSizeStep?: number;
+  frontTrackWidthStep?: number;
+  rearTrackWidthStep?: number;
+  clutch?: StandardPartTier;
+  transmission?: TransmissionPartOption;
+  driveline?: StandardPartTier;
+  differential?: DifferentialPartOption;
+  brakes?: StandardPartTier;
+  springs?: SpringsPartOption;
+  frontArb?: StandardPartTier;
+  rearArb?: StandardPartTier;
+  rollCage?: StandardPartTier;
+  intake?: StandardPartTier;
+  intakeManifold?: StandardPartTier;
+  fuelSystem?: StandardPartTier;
+  ignition?: StandardPartTier;
+  exhaust?: StandardPartTier;
+  camshaft?: StandardPartTier;
+  valves?: StandardPartTier;
+  displacement?: StandardPartTier;
+  pistons?: StandardPartTier;
+  intercooler?: StandardPartTier;
+  oilCooling?: StandardPartTier;
+  flywheel?: StandardPartTier;
+  targetPiOverride?: string | null;
+}
+
+export const DEFAULT_INSTALLED_BUILD_CONFIG: InstalledBuildConfig = {
+  drivetrainSwap: 'stock',
+  customDrivetrainWeightDeltaKg: null,
+  engineSwap: 'Stock Engine',
+  aspirationSwap: 'stock',
+  inductionUpgrade: 'stock',
+  weightReduction: 'stock',
+  tameTailHappyRwd: false,
+  bodyKit: 'stock',
+  frontBumper: 'stock',
+  rearWing: 'stock',
+  rearBumper: 'stock',
+  sideSkirts: 'stock',
+  hood: 'stock',
+  tireCompound: 'stock',
+  frontTireWidthStep: 0,
+  rearTireWidthStep: 0,
+  rimStyle: 'stock',
+  frontRimSizeStep: 0,
+  rearRimSizeStep: 0,
+  frontTrackWidthStep: 0,
+  rearTrackWidthStep: 0,
+  clutch: 'stock',
+  transmission: 'stock',
+  driveline: 'stock',
+  differential: 'stock',
+  brakes: 'stock',
+  springs: 'stock',
+  frontArb: 'stock',
+  rearArb: 'stock',
+  rollCage: 'stock',
+  intake: 'stock',
+  intakeManifold: 'stock',
+  fuelSystem: 'stock',
+  ignition: 'stock',
+  exhaust: 'stock',
+  camshaft: 'stock',
+  valves: 'stock',
+  displacement: 'stock',
+  pistons: 'stock',
+  intercooler: 'stock',
+  oilCooling: 'stock',
+  flywheel: 'stock',
+  targetPiOverride: null,
+};
+
+export interface AspirationOptionItem {
+  id: AspirationSwapOption;
+  label: string;
+  shortTag: string;
+}
+
+/**
+ * Robust Displacement Resolver matching exact Forza Wiki / forza.net specs
+ */
+export function resolveEngineBaseDisplacementCc(engineName: string, fallbackCarEngine: string): number {
+  const name = engineName && engineName !== 'Stock Engine' && !engineName.startsWith('Stock')
+    ? engineName
+    : fallbackCarEngine;
+
+  // Exact known crate displacement overrides
+  if (/7\.2/i.test(name)) return 7210; // 7.2L Racing V8 (RTR V8) is 7,210 cc
+  if (/8\.0/i.test(name)) return 8000; // 8.0L Twin-Turbo Warthog V8 is 8,000 cc
+  if (/4\.5/i.test(name)) return 4498; // Ferrari 458 4.5L V8 is 4,498 cc
+  if (/1\.6.*vvt/i.test(name)) return 1595; // B16B VVT is 1,595 cc
+  if (/5\.2/i.test(name)) return 5204; // Audi/Lamborghini 5.2L V10 is 5,204 cc
+  if (/6\.0.*racing/i.test(name)) return 5998; // Aston/Pagani 6.0L V12 is 5,998 cc
+  if (/6\.2/i.test(name)) return 6162; // GM LS3 6.2L V8 is 6,162 cc
+  if (/3\.2/i.test(name)) return 3246; // BMW S54 3.2L I6 is 3,246 cc
+  if (/2\.6.*rotor/i.test(name)) return 2616; // Mazda R26B 4-Rotor is 2,616 cc
+  if (/1\.4.*motorbike/i.test(name)) return 1340; // Suzuki Hayabusa 1.4L is 1,340 cc
+
+  // Dynamic regex fallback
+  const literMatch = name.match(/(\d+\.?\d*)\s*L/i);
+  if (literMatch) {
+    return Math.round(parseFloat(literMatch[1]) * 1000);
+  }
+
+  return 2000;
+}
+
+export function isCrateEngineRestricted(engineName: string): boolean {
+  return /7\.2|4\.5L|5\.2L|6\.0L|6\.2L|6\.5L|8\.4L|Motorbike/i.test(engineName);
+}
+
+export function calculateEngineDisplacementCc(
+  baseCc: number,
+  displacementTier: StandardPartTier = 'stock',
+  isRestricted: boolean = false
+): number {
+  if (baseCc <= 0) return 0;
+  if (isRestricted || displacementTier === 'stock') return baseCc;
+
+  let maxFactor = 1.12;
+  if (baseCc <= 1600) {
+    maxFactor = 1.4037; // 1,496 cc -> 2,100 cc on Race Block (Toyota Sera / 4A-GE)
+  } else if (baseCc <= 2500) {
+    maxFactor = 1.28;
+  } else if (baseCc <= 3500) {
+    maxFactor = 1.20;
+  }
+
+  const factor =
+    displacementTier === 'race'
+      ? maxFactor
+      : displacementTier === 'sport'
+      ? 1 + (maxFactor - 1) * 0.55
+      : 1 + (maxFactor - 1) * 0.25;
+
+  return Math.round((baseCc * factor) / 10) * 10;
+}
+
+export function resolveEngineAspirationOptions(
+  stockCar: Car,
+  engineSwapName: string
+): {
+  isLocked: boolean;
+  lockedLabel: string;
+  nativeAspiration: ActiveAspirationCategory;
+  options: AspirationOptionItem[];
+} {
+  const isStockEngine =
+    !engineSwapName ||
+    engineSwapName === 'Stock Engine' ||
+    engineSwapName.startsWith('Stock');
+  const engineSpec = lookupEngineSwapSpec(engineSwapName, stockCar);
+  const nativeAspiration = engineSpec.nativeAspiration;
+
+  if (isStockEngine) {
+    const rawAsps = stockCar.availableAspirations?.length
+      ? stockCar.availableAspirations
+      : ['Stock Aspiration'];
+    const nonStockAsps = rawAsps.filter(
+      (a) =>
+        a !== 'Stock Aspiration' &&
+        a !== 'Factory Twin-Turbo / Turbo (No Conversion)'
+    );
+
+    if (nativeAspiration === 'turbo' && nonStockAsps.length === 0) {
+      return {
+        isLocked: true,
+        lockedLabel: 'Factory Twin-Turbo / Turbo (No Conversion)',
+        nativeAspiration: 'turbo',
+        options: [
+          {
+            id: 'stock',
+            label: 'Factory Twin-Turbo / Turbo (No Conversion)',
+            shortTag: '0 kg · Factory Turbocharged',
+          },
+        ],
+      };
+    }
+
+    const opts: AspirationOptionItem[] = [
+      {
+        id: 'stock',
+        label:
+          nativeAspiration === 'na'
+            ? 'Stock Aspiration (Naturally Aspirated)'
+            : nativeAspiration === 'supercharged'
+            ? 'Stock Aspiration (Factory Supercharged)'
+            : 'Stock Aspiration',
+        shortTag: '0 kg · Factory Curve',
+      },
+    ];
+
+    for (const raw of nonStockAsps) {
+      if (/Single\s*Turbo/i.test(raw) && !opts.some((o) => o.id === 'single-turbo')) {
+        opts.push({ id: 'single-turbo', label: 'Single Turbo', shortTag: '+14 kg · Mid/Top Boost' });
+      } else if (/Twin\s*Turbo/i.test(raw) && !opts.some((o) => o.id === 'twin-turbo')) {
+        opts.push({ id: 'twin-turbo', label: 'Twin Turbo', shortTag: '+16 kg · Broad Surge' });
+      } else if (/Positive-Displacement|Twin-Screw|Roots/i.test(raw) && !opts.some((o) => o.id === 'pd-supercharger')) {
+        opts.push({ id: 'pd-supercharger', label: 'Positive-Displacement Supercharger', shortTag: '+22 kg · Instant Torque' });
+      } else if (/Centrifugal/i.test(raw) && !opts.some((o) => o.id === 'centrifugal')) {
+        opts.push({ id: 'centrifugal', label: 'Centrifugal Supercharger ("Centri")', shortTag: '+18 kg · Linear High-RPM Boost' });
+      }
+    }
+
+    return {
+      isLocked: opts.length === 1 && nativeAspiration === 'turbo',
+      lockedLabel: 'Factory Twin-Turbo / Turbo (No Conversion)',
+      nativeAspiration,
+      options: opts,
+    };
+  }
+
+  const validSwaps = engineSpec.validAspirationConversions || ['Stock (Naturally Aspirated)', 'Twin Turbo', 'Centrifugal Supercharger'];
+  const swapOpts: AspirationOptionItem[] = [
+    {
+      id: 'stock',
+      label: nativeAspiration === 'na' ? 'Stock (Naturally Aspirated)' : 'Factory Twin-Turbo / Turbo (Stock)',
+      shortTag: '0 kg · Swapped Engine Baseline',
+    },
+  ];
+
+  for (const v of validSwaps) {
+    if (/Single\s*Turbo/i.test(v) && !swapOpts.some((o) => o.id === 'single-turbo')) {
+      swapOpts.push({ id: 'single-turbo', label: 'Single Turbo', shortTag: '+14 kg · Mid/Top Boost' });
+    } else if (/Twin\s*Turbo/i.test(v) && !swapOpts.some((o) => o.id === 'twin-turbo')) {
+      swapOpts.push({ id: 'twin-turbo', label: 'Twin Turbo', shortTag: '+16 kg · Broad Surge' });
+    } else if (/Positive-Displacement/i.test(v) && !swapOpts.some((o) => o.id === 'pd-supercharger')) {
+      swapOpts.push({ id: 'pd-supercharger', label: 'Positive-Displacement Supercharger', shortTag: '+22 kg · Instant Torque' });
+    } else if (/Centrifugal/i.test(v) && !swapOpts.some((o) => o.id === 'centrifugal')) {
+      swapOpts.push({ id: 'centrifugal', label: 'Centrifugal Supercharger ("Centri")', shortTag: '+18 kg · High-RPM Boost' });
+    }
+  }
+
+  return {
+    isLocked: false,
+    lockedLabel: '',
+    nativeAspiration,
+    options: swapOpts,
+  };
+}
+
+export function resolveActiveAspirationCategory(
+  stockCar: Car,
+  engineSwapName: string,
+  aspirationSwap: AspirationSwapOption
+): ActiveAspirationCategory {
+  if (aspirationSwap === 'single-turbo' || aspirationSwap === 'twin-turbo') return 'turbo';
+  if (aspirationSwap === 'pd-supercharger' || aspirationSwap === 'centrifugal') return 'supercharged';
+  const spec = lookupEngineSwapSpec(engineSwapName, stockCar);
+  return spec.nativeAspiration;
+}
+
+export interface BuildTuningUnlocks {
+  frontAero: boolean;
+  rearAero: boolean;
+  brakes: boolean;
+  frontArb: boolean;
+  rearArb: boolean;
+  springsDampingAlignment: boolean;
+  finalDrive: boolean;
+  fullGears: boolean;
+  diffAccel: boolean;
+  diffFull: boolean;
+}
+
+export interface ConfiguredCarBreakdown {
+  effectiveDrivetrain: Drivetrain;
+  formulaDrivetrainDeltaKg: number;
+  drivetrainDeltaKg: number;
+  drivetrainFrontDeltaPct: number;
+  engineSpec: EngineSwapSpec;
+  engineDeltaKg: number;
+  engineFrontDeltaPct: number;
+  aspirationDeltaKg: number;
+  aspirationFrontDeltaPct: number;
+  inductionDeltaKg: number;
+  activeAspirationCategory: ActiveAspirationCategory;
+  isAspirationLocked: boolean;
+  aspirationLockedLabel: string;
+  weightReductionDeltaKg: number;
+  weightReductionFrontDeltaPct: number;
+  extraPartsDeltaKg: number;
+  totalWeightDeltaKg: number;
+  totalFrontDeltaPct: number;
+  isCentriRwdWarning: boolean;
+  powerCurveLabel: string;
+  stockPi: string;
+  stockPiClass: PIClass;
+  stockPiNumber: number;
+  upgradedPi: string;
+  upgradedPiClass: PIClass;
+  upgradedPiNumber: number;
+  piDelta: number;
+  totalCreditCost: number;
+  redlineRpm: number;
+  stockRedlineRpm: number;
+  displacementCc: number;
+  gearCount: number;
+  unlocks: BuildTuningUnlocks;
+}
+
+export function resolvePiClassFromNumber(piNum: number): PIClass {
+  if (piNum <= 400) return 'D';
+  if (piNum <= 500) return 'C';
+  if (piNum <= 600) return 'B';
+  if (piNum <= 700) return 'A';
+  if (piNum <= 800) return 'S1';
+  if (piNum <= 900) return 'S2';
+  if (piNum <= 998) return 'R';
+  return 'X';
+}
+
+/**
+ * Universal Forza Horizon Configuration & PI Engine
+ */
+export function computeConfiguredCar(
+  stockCar: Car,
+  config: Partial<InstalledBuildConfig> = DEFAULT_INSTALLED_BUILD_CONFIG
+): { configuredCar: Car; breakdown: ConfiguredCarBreakdown } {
+  const fullConfig: InstalledBuildConfig = {
+    ...DEFAULT_INSTALLED_BUILD_CONFIG,
+    ...config,
+  };
+
+  let totalCreditCost = 0;
+
+  // 1. Drivetrain Swap
+  const effectiveDrivetrain: Drivetrain =
+    fullConfig.drivetrainSwap === 'stock'
+      ? stockCar.drivetrain
+      : fullConfig.drivetrainSwap;
+
+  let formulaDrivetrainDeltaKg = 0;
+  let drivetrainFrontDeltaPct = 0;
+
+  if (stockCar.drivetrain !== 'AWD' && effectiveDrivetrain === 'AWD') {
+    formulaDrivetrainDeltaKg = Math.round(stockCar.weightKg * 0.0433);
+    drivetrainFrontDeltaPct = 2;
+    totalCreditCost += 12000;
+  } else if (stockCar.drivetrain === 'AWD' && effectiveDrivetrain === 'RWD') {
+    formulaDrivetrainDeltaKg = -Math.round(stockCar.weightKg * 0.038);
+    drivetrainFrontDeltaPct = -2;
+    totalCreditCost += 5000;
+  }
+
+  const drivetrainDeltaKg =
+    fullConfig.customDrivetrainWeightDeltaKg !== null &&
+    fullConfig.customDrivetrainWeightDeltaKg !== undefined
+      ? fullConfig.customDrivetrainWeightDeltaKg
+      : formulaDrivetrainDeltaKg;
+
+  // 2. Engine Swap
+  const isEngineSwapped =
+    Boolean(fullConfig.engineSwap) &&
+    fullConfig.engineSwap !== 'Stock Engine' &&
+    !fullConfig.engineSwap.startsWith('Stock');
+
+  let engineSpec = lookupEngineSwapSpec(fullConfig.engineSwap, stockCar);
+
+  // Exact swap overrides
+  if (isEngineSwapped) {
+    if (/7\.2/i.test(fullConfig.engineSwap)) {
+      engineSpec = {
+        id: 'Racing 7.2L V8',
+        label: 'Racing 7.2L V8 (850 hp / 881 Nm / +10 kg)',
+        powerHp: 850,
+        torqueNm: 881,
+        weightDeltaKg: 10,
+        frontBalanceDeltaPct: 0,
+        nativeAspiration: 'na',
+        validAspirationConversions: ['Stock (Naturally Aspirated)', 'Twin Turbo', 'Centrifugal Supercharger'],
+        powerbandProfile: 'high-rpm-na',
+      };
+    } else if (/4\.5L/i.test(fullConfig.engineSwap)) {
+      engineSpec = {
+        id: '4.5L V8',
+        label: '4.5L V8 (562 hp / 540 Nm / +42 kg)',
+        powerHp: 562,
+        torqueNm: 540,
+        weightDeltaKg: 42,
+        frontBalanceDeltaPct: 0,
+        nativeAspiration: 'na',
+        validAspirationConversions: ['Stock (Naturally Aspirated)', 'Twin Turbo', 'Centrifugal Supercharger'],
+        powerbandProfile: 'high-rpm-na',
+      };
+    }
+  }
+
+  const engineDeltaKg = isEngineSwapped ? engineSpec.weightDeltaKg : 0;
+  const engineFrontDeltaPct = isEngineSwapped ? engineSpec.frontBalanceDeltaPct : 0;
+  if (isEngineSwapped) {
+    totalCreditCost += Math.max(15000, Math.round(engineSpec.powerHp * 55));
+  }
+
+  const baseHp = isEngineSwapped ? engineSpec.powerHp : (stockCar.stockPowerHp ?? stockCar.powerHp);
+  const baseTorque = isEngineSwapped ? engineSpec.torqueNm : stockCar.torqueNm;
+  let engineLabel = isEngineSwapped ? `${engineSpec.id} (Swapped)` : stockCar.engine;
+
+  const isRestrictedCrate = isEngineSwapped && isCrateEngineRestricted(fullConfig.engineSwap);
+
+  // 3. Aspiration Conversion
+  const aspResolution = resolveEngineAspirationOptions(stockCar, fullConfig.engineSwap);
+  const effectiveAspirationSwap: AspirationSwapOption = aspResolution.isLocked
+    ? 'stock'
+    : fullConfig.aspirationSwap;
+  const activeAspirationCategory = resolveActiveAspirationCategory(
+    stockCar,
+    fullConfig.engineSwap,
+    effectiveAspirationSwap
+  );
+
+  let aspirationDeltaKg = 0;
+  let aspPowerMult = 1.0;
+  let aspTorqueMult = 1.0;
+
+  if (effectiveAspirationSwap === 'centrifugal') {
+    aspirationDeltaKg = 18;
+    aspPowerMult = baseHp >= 400 ? 1.285 : 1.18;
+    aspTorqueMult = baseHp >= 400 ? 1.15 : 1.16;
+    engineLabel = `${engineLabel} + Centrifugal SC`;
+    totalCreditCost += 12000;
+  } else if (effectiveAspirationSwap === 'twin-turbo') {
+    aspirationDeltaKg = 17;
+    // On massive race V8s (7.2L V8), Twin Turbo base adds +26%
+    aspPowerMult = baseHp >= 800 ? 1.26 : 1.20;
+    aspTorqueMult = baseHp >= 800 ? 1.24 : 1.18;
+    engineLabel = `${engineLabel} + Twin Turbo`;
+    totalCreditCost += 12500;
+  } else if (effectiveAspirationSwap === 'single-turbo') {
+    aspirationDeltaKg = 14;
+    aspPowerMult = 1.16;
+    aspTorqueMult = 1.16;
+    engineLabel = `${engineLabel} + Single Turbo`;
+    totalCreditCost += 10000;
+  } else if (effectiveAspirationSwap === 'pd-supercharger') {
+    aspirationDeltaKg = 22;
+    aspPowerMult = 1.18;
+    aspTorqueMult = 1.22;
+    engineLabel = `${engineLabel} + PD Supercharger`;
+    totalCreditCost += 12000;
+  }
+
+  // 4. Engine Upgrades with Forza Specific-Output Scaling
+  const isHighOutputExotic = baseHp >= 400 && baseHp < 800;
+  const isMegaEngine = baseHp >= 800; // 7.2L V8
+  const boltOnScale = isMegaEngine ? 0.20 : isHighOutputExotic ? 0.28 : 1.0;
+
+  let enginePartHpPct = 0;
+  let enginePartTorquePct = 0;
+  let extraPartsDeltaKg = 0;
+
+  // Exhaust
+  if (fullConfig.exhaust === 'street') {
+    enginePartHpPct += 0.03 * (isHighOutputExotic || isMegaEngine ? 0.35 : 1.0);
+    enginePartTorquePct += 0.025 * (isHighOutputExotic || isMegaEngine ? 0.35 : 1.0);
+    extraPartsDeltaKg -= 4;
+    totalCreditCost += 1100;
+  } else if (fullConfig.exhaust === 'race') {
+    enginePartHpPct += 0.16 * (isHighOutputExotic || isMegaEngine ? 0.22 : 1.0);
+    enginePartTorquePct += 0.12 * (isHighOutputExotic || isMegaEngine ? 0.22 : 1.0);
+    extraPartsDeltaKg -= 14;
+    totalCreditCost += 4800;
+  }
+
+  // Intake
+  if (fullConfig.intake === 'race') {
+    enginePartHpPct += 0.07 * boltOnScale;
+    enginePartTorquePct += 0.05 * boltOnScale;
+    extraPartsDeltaKg -= 4;
+    totalCreditCost += 3600;
+  }
+
+  // Cams & Valves
+  if (fullConfig.camshaft === 'race') {
+    enginePartHpPct += 0.13 * (isHighOutputExotic || isMegaEngine ? 0.20 : 1.0);
+    enginePartTorquePct += 0.04 * boltOnScale;
+    extraPartsDeltaKg -= 3;
+    totalCreditCost += 7800;
+  }
+  if (fullConfig.valves === 'race') {
+    enginePartHpPct += 0.045 * boltOnScale;
+    enginePartTorquePct += 0.03 * boltOnScale;
+    extraPartsDeltaKg -= 2;
+    totalCreditCost += 5100;
+  }
+
+  // Fuel & Ignition
+  if (fullConfig.fuelSystem === 'race') {
+    enginePartHpPct += 0.045 * boltOnScale;
+    enginePartTorquePct += 0.04 * boltOnScale;
+    extraPartsDeltaKg -= 1;
+    totalCreditCost += 4200;
+  }
+  if (fullConfig.ignition === 'race') {
+    enginePartHpPct += 0.04 * boltOnScale;
+    enginePartTorquePct += 0.03 * boltOnScale;
+    extraPartsDeltaKg -= 1;
+    totalCreditCost += 3900;
+  }
+
+  // Forced Induction Tier (Turbo / SC)
+  let inductionDeltaKg = 0;
+  if (activeAspirationCategory === 'turbo' && fullConfig.inductionUpgrade === 'race-turbo') {
+    enginePartHpPct += isMegaEngine ? 0.11 : isHighOutputExotic ? 0.10 : 0.18;
+    enginePartTorquePct += isMegaEngine ? 0.10 : isHighOutputExotic ? 0.09 : 0.16;
+    inductionDeltaKg = -3;
+    totalCreditCost += 9500;
+  } else if (activeAspirationCategory === 'supercharged' && fullConfig.inductionUpgrade === 'race-supercharger') {
+    enginePartHpPct += isHighOutputExotic ? 0.08 : 0.13;
+    enginePartTorquePct += isHighOutputExotic ? 0.06 : 0.12;
+    inductionDeltaKg = -3;
+    totalCreditCost += 9200;
+  }
+
+  // Intercooler & Flywheel
+  if (fullConfig.intercooler === 'street') {
+    enginePartHpPct += 0.021;
+    enginePartTorquePct += 0.023;
+    extraPartsDeltaKg += 3;
+    totalCreditCost += 900;
+  } else if (fullConfig.intercooler === 'race') {
+    enginePartHpPct += isMegaEngine ? 0.048 : isHighOutputExotic ? 0.015 : 0.055;
+    enginePartTorquePct += isMegaEngine ? 0.038 : isHighOutputExotic ? 0.015 : 0.05;
+    extraPartsDeltaKg += 8;
+    totalCreditCost += 3600;
+  }
+  if (fullConfig.flywheel === 'sport') { extraPartsDeltaKg -= 2; totalCreditCost += 1700; }
+  else if (fullConfig.flywheel === 'race') { extraPartsDeltaKg -= (isMegaEngine ? 5 : 4); totalCreditCost += 3400; }
+
+  // Displacement, Pistons, Manifold, Oil/Cooling (Disabled on restricted crate engines)
+  const rawBaseCc = resolveEngineBaseDisplacementCc(
+    isEngineSwapped ? fullConfig.engineSwap : '',
+    stockCar.engine
+  );
+
+  if (!isRestrictedCrate) {
+    if (fullConfig.intakeManifold === 'race') {
+      enginePartHpPct += 0.085;
+      enginePartTorquePct += 0.06;
+      extraPartsDeltaKg -= 6;
+      totalCreditCost += 4600;
+    }
+    if (fullConfig.displacement === 'race') {
+      enginePartHpPct += rawBaseCc <= 1600 ? 0.26 : 0.13;
+      enginePartTorquePct += rawBaseCc <= 1600 ? 0.24 : 0.15;
+      extraPartsDeltaKg += 6;
+      totalCreditCost += 8200;
+    }
+    if (fullConfig.pistons === 'race') {
+      enginePartHpPct += 0.12;
+      enginePartTorquePct += 0.10;
+      extraPartsDeltaKg -= 2;
+      totalCreditCost += 6400;
+    }
+    if (fullConfig.oilCooling === 'race') {
+      enginePartHpPct += 0.04;
+      enginePartTorquePct += 0.03;
+      extraPartsDeltaKg += 7;
+      totalCreditCost += 4500;
+    }
+  }
+
+  // Final Power and Torque
+  const powerHp = Math.round(baseHp * (aspPowerMult + enginePartHpPct));
+  const torqueNm = Math.round(baseTorque * (aspTorqueMult + enginePartTorquePct));
+
+  // Platform & Handling Weights
+  if (fullConfig.brakes === 'race') { extraPartsDeltaKg -= 12; totalCreditCost += 4600; }
+  if (fullConfig.springs === 'race') { extraPartsDeltaKg -= 8; totalCreditCost += 4800; }
+  else if (fullConfig.springs === 'rally') { extraPartsDeltaKg -= 5; totalCreditCost += 4800; }
+  if (fullConfig.frontArb === 'race') { extraPartsDeltaKg -= 2; totalCreditCost += 2900; }
+  if (fullConfig.rearArb === 'race') { extraPartsDeltaKg -= 2; totalCreditCost += 2900; }
+  if (fullConfig.rollCage === 'race') { extraPartsDeltaKg += 37; totalCreditCost += 6200; }
+
+  // Drivetrain & Aero Weights
+  if ((fullConfig.transmission || '').startsWith('race-')) { extraPartsDeltaKg -= 6; totalCreditCost += 6800; }
+  if (fullConfig.differential && fullConfig.differential !== 'stock') { extraPartsDeltaKg -= 3; totalCreditCost += 3200; }
+  if (fullConfig.frontBumper === 'race') { extraPartsDeltaKg += 3; totalCreditCost += 3800; }
+  if (fullConfig.rearWing === 'race') { extraPartsDeltaKg += 4; totalCreditCost += 4200; }
+
+  // Tire & Rim Weights
+  if (fullConfig.tireCompound && fullConfig.tireCompound !== 'stock') {
+    extraPartsDeltaKg += fullConfig.tireCompound === 'rally' ? 2 : fullConfig.tireCompound === 'slick' ? 4 : 0;
+  }
+  if (fullConfig.frontTireWidthStep && fullConfig.frontTireWidthStep > 0) extraPartsDeltaKg += fullConfig.frontTireWidthStep * 1;
+  if (fullConfig.rearTireWidthStep && fullConfig.rearTireWidthStep > 0) extraPartsDeltaKg += fullConfig.rearTireWidthStep * 1;
+  if (fullConfig.rimStyle === 'sport-cast' || fullConfig.rimStyle === 'forged-race') extraPartsDeltaKg -= 4;
+
+  // Weight Reduction Tier
+  let weightReductionDeltaKg = 0;
+  if (fullConfig.weightReduction === 'street') {
+    weightReductionDeltaKg = -Math.round(stockCar.weightKg * 0.05);
+    totalCreditCost += 1800;
+  } else if (fullConfig.weightReduction === 'sport') {
+    weightReductionDeltaKg = -Math.round(stockCar.weightKg * 0.10);
+    totalCreditCost += 3900;
+  } else if (fullConfig.weightReduction === 'race') {
+    weightReductionDeltaKg = -Math.round(stockCar.weightKg * 0.17);
+    totalCreditCost += 8500;
+  }
+
+  const totalWeightDeltaKg =
+    drivetrainDeltaKg +
+    engineDeltaKg +
+    aspirationDeltaKg +
+    inductionDeltaKg +
+    weightReductionDeltaKg +
+    extraPartsDeltaKg;
+
+  const finalWeightKg = Math.max(420, stockCar.weightKg + totalWeightDeltaKg);
+
+  // Front Weight Balance
+  let frontShiftPct = engineFrontDeltaPct;
+  if (stockCar.enginePosition === 'Mid' || stockCar.enginePosition === 'Rear') {
+    if (fullConfig.frontBumper === 'race') frontShiftPct += 0.5;
+  } else {
+    // Front engine cars
+    if (effectiveAspirationSwap === 'centrifugal' || effectiveAspirationSwap === 'single-turbo' || effectiveAspirationSwap === 'twin-turbo') {
+      frontShiftPct += 1.0;
+    }
+    if (fullConfig.intercooler === 'street' || fullConfig.intercooler === 'race') frontShiftPct += 0.5;
+    if (fullConfig.rollCage === 'race') frontShiftPct -= 2.0;
+  }
+
+  const finalFrontWeightPct = Number(
+    Math.min(68, Math.max(38, stockCar.frontWeightPct + frontShiftPct)).toFixed(0)
+  );
+  const totalFrontDeltaPct = finalFrontWeightPct - stockCar.frontWeightPct;
+
+  // Displacement calculation (preserves 7,210 cc on 7.2L V8; 4,498 cc on 4.5L V8; 1,595 cc on B16B)
+  const displacementCc = calculateEngineDisplacementCc(rawBaseCc, fullConfig.displacement, isRestrictedCrate);
+
+  // 5. Realistic Forza Horizon PI Calculation with Tire & Heavy Chassis Attenuation
+  const stockPiNumber = extractPINumber(stockCar.pi);
+  const stockPwr = stockCar.powerHp / stockCar.weightKg;
+  const newPwr = powerHp / finalWeightKg;
+  const pwrGain = newPwr - stockPwr;
+
+  // Multiplier depends on traction and chassis weight
+  const isHeavyOffroadChassis = finalWeightKg > 1900 && (fullConfig.tireCompound === 'stock' || fullConfig.tireCompound === 'offroad-cc');
+  const isStockTransmissionSpeedCapped = !fullConfig.transmission || fullConfig.transmission === 'stock';
+
+  let pwrMultiplier = 960;
+  if (isHeavyOffroadChassis) {
+    // Heavy trucks on stock off-road tires cannot utilize 1,200+ hp on tarmac PI test track!
+    pwrMultiplier = isStockTransmissionSpeedCapped ? 365 : 490;
+  } else if (effectiveDrivetrain === 'RWD' && newPwr >= 0.50) {
+    pwrMultiplier = 420; // RWD launch traction limitation
+  } else if (effectiveDrivetrain === 'AWD' && newPwr >= 0.50) {
+    pwrMultiplier = 920;
+  }
+
+  const pwrPiGain = Math.round(pwrGain * pwrMultiplier);
+
+  // Tire compound & width PI
+  let tireHandlingPi = 0;
+  const tireCompoundPiMap: Record<string, number> = {
+    stock: 0,
+    street: 15,
+    sport: 28,
+    rally: 52,
+    'offroad-cc': 32,
+    drift: 14,
+    drag: 35,
+    vintage: 18,
+    'semi-slick': 62,
+    slick: 85,
+    snow: 25,
+  };
+  tireHandlingPi += tireCompoundPiMap[fullConfig.tireCompound || 'stock'] || 0;
+
+  if (effectiveDrivetrain === 'FWD') {
+    tireHandlingPi += (fullConfig.frontTireWidthStep || 0) * 8;
+    if (fullConfig.frontBumper === 'race') tireHandlingPi += 10;
+  } else {
+    tireHandlingPi += (fullConfig.frontTireWidthStep || 0) * 4;
+    if (fullConfig.frontBumper === 'race') tireHandlingPi += 6;
+  }
+  if ((fullConfig.rearTireWidthStep || 0) >= 1) tireHandlingPi += 1;
+
+  // Platform & Transmission PI
+  let platformPi = 0;
+  if (stockCar.drivetrain !== 'AWD' && effectiveDrivetrain === 'AWD') platformPi += 32;
+  if (fullConfig.rearWing === 'race') platformPi += 2;
+  if (fullConfig.brakes === 'race') platformPi += 7;
+  if (fullConfig.springs === 'race' || fullConfig.springs === 'rally') platformPi += 7;
+  if (fullConfig.rollCage === 'race') platformPi += 5;
+  if ((fullConfig.transmission || '').startsWith('race-')) platformPi += 15;
+  if (fullConfig.differential && fullConfig.differential !== 'stock') platformPi += 1;
+
+  let upgradedPiNumber = stockPiNumber;
+  let upgradedPiClass: PIClass = stockCar.piClass;
+  let upgradedPi = stockCar.pi;
+
+  if (fullConfig.targetPiOverride) {
+    upgradedPi = fullConfig.targetPiOverride;
+    upgradedPiNumber = extractPINumber(upgradedPi);
+    upgradedPiClass = resolvePiClassFromNumber(upgradedPiNumber);
+  } else {
+    upgradedPiNumber = Math.max(
+      100,
+      Math.min(999, stockPiNumber + pwrPiGain + tireHandlingPi + platformPi)
+    );
+    upgradedPiClass = resolvePiClassFromNumber(upgradedPiNumber);
+    upgradedPi = `${upgradedPiClass} ${upgradedPiNumber}`;
+  }
+
+  const piDelta = upgradedPiNumber - stockPiNumber;
+
+  const unlocks: BuildTuningUnlocks = {
+    frontAero: fullConfig.frontBumper === 'race' || fullConfig.bodyKit === 'widebody',
+    rearAero: fullConfig.rearWing === 'race',
+    brakes: fullConfig.brakes === 'race',
+    frontArb: fullConfig.frontArb === 'race',
+    rearArb: fullConfig.rearArb === 'race',
+    springsDampingAlignment: ['race', 'rally', 'offroad', 'drift'].includes(fullConfig.springs || 'stock'),
+    finalDrive: fullConfig.transmission === 'sport' || (fullConfig.transmission || '').startsWith('race-'),
+    fullGears: (fullConfig.transmission || '').startsWith('race-'),
+    diffAccel: Boolean(fullConfig.differential && fullConfig.differential !== 'stock'),
+    diffFull: ['race', 'rally', 'offroad', 'drift'].includes(fullConfig.differential || 'stock'),
+  };
+
+  const configuredCar: Car = {
+    ...stockCar,
+    pi: upgradedPi,
+    piClass: upgradedPiClass,
+    drivetrain: effectiveDrivetrain,
+    layout: `${stockCar.enginePosition}-Engined, ${effectiveDrivetrain === 'FWD' ? 'Front-Wheel Drive' : effectiveDrivetrain === 'RWD' ? 'Rear-Wheel Drive' : 'All-Wheel Drive'}`,
+    engine: engineLabel,
+    weightKg: finalWeightKg,
+    frontWeightPct: finalFrontWeightPct,
+    powerHp,
+    torqueNm,
+  };
+
+  return {
+    configuredCar,
+    breakdown: {
+      effectiveDrivetrain,
+      formulaDrivetrainDeltaKg,
+      drivetrainDeltaKg,
+      drivetrainFrontDeltaPct,
+      engineSpec,
+      engineDeltaKg,
+      engineFrontDeltaPct,
+      aspirationDeltaKg,
+      aspirationFrontDeltaPct,
+      inductionDeltaKg,
+      activeAspirationCategory,
+      isAspirationLocked: aspResolution.isLocked,
+      aspirationLockedLabel: aspResolution.lockedLabel,
+      weightReductionDeltaKg,
+      weightReductionFrontDeltaPct,
+      extraPartsDeltaKg,
+      totalWeightDeltaKg,
+      totalFrontDeltaPct,
+      isCentriRwdWarning: effectiveDrivetrain === 'RWD' && effectiveAspirationSwap === 'centrifugal',
+      powerCurveLabel: 'Optimized Powerband',
+      stockPi: stockCar.pi,
+      stockPiClass: stockCar.piClass,
+      stockPiNumber,
+      upgradedPi,
+      upgradedPiClass,
+      upgradedPiNumber,
+      piDelta,
+      totalCreditCost,
+      redlineRpm: 7100,
+      stockRedlineRpm: 7100,
+      displacementCc,
+      gearCount: 4,
+      unlocks,
+    },
+  };
+}

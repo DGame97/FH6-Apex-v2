@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Barlow Condensed", "Plus Jakarta Sans", sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* Forza Horizon 6 UI Theme Utilities */
+:root {
+  --fh-lime: #d4ff00;
+  --fh-pink: #ff006e;
+  --fh-dark-glass: rgba(15, 16, 20, 0.92);
+  --fh-light-studio: #e6e8ec;
+  --fh-light-card: #ffffff;
+}
+
+.fh6-glass {
+  background: var(--fh-dark-glass);
+  backdrop-filter: blur(12px);
+}
+
+[data-theme="light"] .fh6-glass {
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+}
+
+/* Custom Forza Hot Pink Range Slider */
+input[type='range'].fh-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  background: #52525b;
+  outline: none;
+  border-radius: 0px;
+}
+
+[data-theme="light"] input[type='range'].fh-slider {
+  background: #d4d4d8;
+}
+
+input[type='range'].fh-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ff006e;
+  border: 2px solid #ffffff;
+  cursor: pointer;
+  box-shadow: 0 0 6px rgba(255, 0, 110, 0.55);
+  transition: transform 0.12s ease;
+}
+
+[data-theme="light"] input[type='range'].fh-slider::-webkit-slider-thumb {
+  border: 2px solid #18181b;
+}
+
+input[type='range'].fh-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+input[type='range'].fh-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ff006e;
+  border: 2px solid #ffffff;
+  cursor: pointer;
+  box-shadow: 0 0 6px rgba(255, 0, 110, 0.55);
+}
+
+[data-theme="light"] input[type='range'].fh-slider::-moz-range-thumb {
+  border: 2px solid #18181b;
+}
+
+/* Hide horizontal scrollbar in Forza tab strips while keeping scrollability */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Sleek Forza Horizontal Scroller for Autoshow 3-row Grid */
+.fh-hscroll::-webkit-scrollbar {
+  height: 8px;
+}
+.fh-hscroll::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.12);
+}
+.fh-hscroll::-webkit-scrollbar-thumb {
+  background: #a1a1aa;
+}
+.fh-hscroll::-webkit-scrollbar-thumb:hover {
+  background: #ff006e;
+}

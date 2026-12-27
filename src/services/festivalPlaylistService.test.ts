@@ -1,0 +1,208 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { INITIAL_CARS } from '../data/cars';
+import {
+  FESTIVAL_PLAYLIST_SCHEDULE,
+  getCurrentSeasonHeadlineReward,
+  getNextUpcomingReward,
+  getTimeUntilNextReset,
+  isFestivalCarUnlocked,
+  isFestivalPlaylistCar,
+  syncFestivalPlaylistCars,
+  getCarUnlockCountdown,
+  formatHungaryTimeLabel,
+  getFestivalPlaylistScheduleWithStatus,
+} from './festivalPlaylistService';
+
+test('Festival Playlist unlock boundary respects Thursday 14:30 UTC for Series 8 & Series 9', () => {
+  const datsun = FESTIVAL_PLAYLIST_SCHEDULE.find(
+    (entry) => entry.carName === 'Datsun #46 V-Sport 1600 WTAC'
+  );
+  const raptor = FESTIVAL_PLAYLIST_SCHEDULE.find(
+    (entry) => entry.carName === 'Ford F-150 SVT Raptor'
+  );
+  const forester = FESTIVAL_PLAYLIST_SCHEDULE.find(
+    (entry) => entry.carName === 'Subaru Forester STi Version'
+  );
+  assert.ok(datsun, 'Datsun #46 should exist in schedule');
+  assert.ok(raptor, '2011 Ford F-150 SVT Raptor should exist in schedule');
+  assert.ok(forester, '2005 Subaru Forester STi Version should exist in schedule');
+
+  // 15:29:59 CET (14:29:59 UTC) on Dec 10 -> Datsun unlocked, Raptor still locked
+  const oneSecBeforeRaptor = new Date('2026-12-10T14:29:59Z');
+  assert.equal(isFestivalCarUnlocked(datsun, oneSecBeforeRaptor), true);
+  assert.equal(isFestivalCarUnlocked(raptor, oneSecBeforeRaptor), false);
+
+  // 15:30:00 CET (14:30:00 UTC) on Dec 10 -> Raptor unlocks automatically
+  const exactRaptorReset = new Date('2026-12-10T14:30:00Z');
+  assert.equal(isFestivalCarUnlocked(raptor, exactRaptorReset), true);
+  assert.equal(isFestivalCarUnlocked(forester, exactRaptorReset), false);
+
+  // Dec 31 14:30:00 UTC -> Series 9 Forester unlocks
+  const s9Start = new Date('2026-12-31T14:30:00Z');
+  assert.equal(isFestivalCarUnlocked(forester, s9Start), true);
+});
+
+test('getTimeUntilNextReset computes exact countdown to next Thursday 14:30 UTC', () => {
+  const dec10Before = new Date('2026-12-10T13:23:00Z');
+  const resBefore = getTimeUntilNextReset(dec10Before);
+  assert.equal(resBefore.days, 0);
+  assert.equal(resBefore.hours, 1);
+  assert.equal(resBefore.minutes, 7);
+  assert.equal(resBefore.formatted, '0d 1h 7m');
+  assert.equal(resBefore.nextResetUtcIso, '2026-12-10T14:30:00.000Z');
+
+  // Exact Thursday 14:30 UTC wraps to next Thursday (+7 days)
+  const thuExact = new Date('2026-12-10T14:30:00Z');
+  const resExact = getTimeUntilNextReset(thuExact);
+  assert.equal(resExact.days, 7);
+  assert.equal(resExact.hours, 0);
+  assert.equal(resExact.minutes, 0);
+  assert.equal(resExact.nextResetUtcIso, '2026-12-17T14:30:00.000Z');
+});
+
+test('getCurrentSeasonHeadlineReward and getNextUpcomingReward track Series 8 Summer -> Autumn handoff', () => {
+  const dec10Morning = new Date('2026-12-10T13:23:00Z');
+  const live = getCurrentSeasonHeadlineReward(dec10Morning);
+  assert.ok(live);
+  assert.equal(live.year, 1971);
+  assert.equal(live.carName, 'Datsun #46 V-Sport 1600 WTAC');
+  assert.equal(live.series, 'Series 8');
+  assert.equal(live.season, 'Summer');
+
+  const nextDrop = getNextUpcomingReward(dec10Morning);
+  assert.ok(nextDrop);
+  assert.equal(nextDrop.year, 2011);
+  assert.equal(nextDrop.carName, 'Ford F-150 SVT Raptor');
+  assert.equal(nextDrop.series, 'Series 8');
+  assert.equal(nextDrop.season, 'Autumn');
+});
+
+test('syncFestivalPlaylistCars unlocks Series 1-8 Summer rewards, enriches metadata, and stays idempotent', async () => {
+  const dec10Morning = new Date('2026-12-10T13:23:00Z');
+  const firstRun = await syncFestivalPlaylistCars(INITIAL_CARS, {
+    now: dec10Morning,
+    skipWikiFetch: true,
+  });
+
+  // Missing unlocked Festival Playlist cars from Series 7 & Series 8 Summer are added
+  assert.ok(firstRun.unlockedCount >= 70);
+  assert.deepEqual(firstRun.newlyAddedNames, [
+    'Honda S660 Alpha',
+    'Citroën Ami',
+    'Alfa Romeo Giulietta Quadrifoglio Verde',
+    'Fiat Panda',
+    'Hillman Imp',
+    'Mazda TRMNL Racing RX-7',
+    'Datsun #46 V-Sport 1600 WTAC',
+  ]);
+  assert.equal(firstRun.newlyAddedCount, 7);
+
+  // Upcoming drops (Series 8 Autumn/Winter/Spring & Series 9) must NOT be added yet
+  assert.equal(
+    firstRun.updatedCars.some((c) => c.name === 'Ford F-150 SVT Raptor'),
+    false
+  );
+  assert.equal(
+    firstRun.updatedCars.some((c) => c.name === 'Subaru Forester STi Version'),
+    false
+  );
+
+  // Existing roster cars gain canonical obtain & series metadata
+  const pantera = firstRun.updatedCars.find(
+    (c) => c.name.toLowerCase() === 'de tomaso pantera gt5'
+  );
+  assert.ok(pantera);
+  assert.equal(pantera.obtain, 'Festival Playlist (Series 8 • Summer)');
+  assert.equal(pantera.festivalPlaylistSeries, 8);
+  assert.equal(isFestivalPlaylistCar(pantera, dec10Morning), true);
+
+  // Second run at same timestamp is strictly idempotent
+  const secondRun = await syncFestivalPlaylistCars(firstRun.updatedCars, {
+    now: dec10Morning,
+    skipWikiFetch: true,
+  });
+  assert.equal(secondRun.newlyAddedCount, 0);
+  assert.equal(secondRun.updatedObtainCount, 0);
+  assert.equal(secondRun.updatedCars.length, firstRun.updatedCars.length);
+
+  // Crossing Dec 10 14:30 UTC unlocks 2011 Ford F-150 SVT Raptor
+  const dec10AfterReset = new Date('2026-12-10T14:30:00Z');
+  const thirdRun = await syncFestivalPlaylistCars(secondRun.updatedCars, {
+    now: dec10AfterReset,
+    skipWikiFetch: true,
+  });
+  assert.equal(thirdRun.newlyAddedCount, 1);
+  assert.deepEqual(thirdRun.newlyAddedNames, ['Ford F-150 SVT Raptor']);
+  const raptor = thirdRun.updatedCars.find((c) => c.name === 'Ford F-150 SVT Raptor');
+  assert.ok(raptor);
+  assert.equal(raptor.festivalPlaylistSeries, 8);
+  assert.equal(raptor.festivalPlaylistSeason, 'AUTUMN — Series 8');
+});
+
+test('getCarUnlockCountdown and Europe/Budapest formatHungaryTimeLabel format CET and CEST accurately', () => {
+  const dec10Morning = new Date('2026-12-10T13:23:00Z');
+  const pastEntry = '2026-12-03T14:30:00Z';
+  const futureEntry = '2026-12-10T14:30:00Z';
+
+  const pastCountdown = getCarUnlockCountdown(pastEntry, dec10Morning);
+  assert.equal(pastCountdown.isUnlocked, true);
+  assert.equal(pastCountdown.formatted, 'Available Now');
+
+  const futureCountdown = getCarUnlockCountdown(futureEntry, dec10Morning);
+  assert.equal(futureCountdown.isUnlocked, false);
+  assert.equal(futureCountdown.days, 0);
+  assert.equal(futureCountdown.hours, 1);
+  assert.equal(futureCountdown.minutes, 7);
+  assert.equal(futureCountdown.formatted, '0d 1h 7m');
+
+  assert.equal(formatHungaryTimeLabel('2026-11-19T14:30:00Z'), 'Thu, Nov 19, 2026 · 15:30 CET');
+  assert.equal(formatHungaryTimeLabel('2026-05-21T14:30:00Z'), 'Thu, May 21, 2026 · 16:30 CEST');
+  // Early March before EU DST change must still be CET (15:30), not CEST
+  assert.equal(formatHungaryTimeLabel('2026-03-12T14:30:00Z'), 'Thu, Mar 12, 2026 · 15:30 CET');
+
+  // Dynamic reset clock label splits cleanly for both CET and CEST
+  const summerReset = getTimeUntilNextReset(new Date('2026-07-14T12:00:00Z'));
+  assert.equal(formatHungaryTimeLabel(summerReset.nextResetUtcIso).split('·')[1]?.trim(), '16:30 CEST');
+  const winterReset = getTimeUntilNextReset(new Date('2026-12-08T12:00:00Z'));
+  assert.equal(formatHungaryTimeLabel(winterReset.nextResetUtcIso).split('·')[1]?.trim(), '15:30 CET');
+});
+
+test('getFestivalPlaylistScheduleWithStatus partitions Series 1-9 into Available (>= 50) and 9 Upcoming drops', () => {
+  const dec10Morning = new Date('2026-12-10T13:23:00Z');
+  const schedule = getFestivalPlaylistScheduleWithStatus(dec10Morning);
+
+  const available = schedule.filter((s) => s.status === 'AVAILABLE_NOW');
+  const upcoming = schedule.filter((s) => s.status === 'UPCOMING');
+
+  assert.ok(available.length >= 50, `Expected >= 50 available rewards, got ${available.length}`);
+  assert.equal(upcoming.length, 9);
+  assert.deepEqual(
+    upcoming.map((u) => u.carName),
+    [
+      'Ford F-150 SVT Raptor',
+      'Toyota 4Runner TRD Pro',
+      "Porsche #65 Rothsport Racing 911 'Desert Flyer'",
+      'Subaru Forester STi Version',
+      'Renault 4L Export',
+      'Subaru Outback Wilderness',
+      'Lexus GX 550 Overtrail',
+      'Land Rover Range Rover',
+      'Toyota Hilux Arctic Trucks AT38',
+    ]
+  );
+
+  // Verify accented / numbered / quoted REWARD_SPEC_OVERRIDES entries resolve exact specs (never generic B 600 fallback)
+  const ami = schedule.find((s) => s.carName === 'Citroën Ami' && s.year === 2025);
+  assert.equal(ami?.pi, 'D 100');
+  assert.equal(ami?.country, 'France');
+
+  const datsun = schedule.find((s) => s.carName === 'Datsun #46 V-Sport 1600 WTAC');
+  assert.equal(datsun?.pi, 'S1 832');
+  assert.equal(datsun?.powerHp, 560);
+
+  const desertFlyer = schedule.find((s) => s.carName === "Porsche #65 Rothsport Racing 911 'Desert Flyer'");
+  assert.equal(desertFlyer?.pi, 'A 748');
+  assert.equal(desertFlyer?.country, 'Germany');
+  assert.equal(desertFlyer?.powerHp, 365);
+});
