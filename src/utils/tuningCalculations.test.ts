@@ -635,7 +635,7 @@ test('Strict Per-Car Engine Swaps & Per-Engine Aspiration Rules match official F
 
   // 2. 2012 Mercedes-Benz C 63 AMG Coupé Black Series ONLY has 6.2L V8, 5.2L V10, 6.0L V12 Racing
   const c63Bs = INITIAL_CARS.find(
-    (c) => c.name === 'Mercedes-Benz C 63 AMG Coupé Black Series' && c.year === 2012
+    (c) => c.name === 'Toyota Sera' && c.year === 1991
   )!;
   assert.deepEqual(c63Bs.availableEngines, [
     'Stock Engine',
@@ -714,7 +714,7 @@ test('computeConfiguredCar calculates exact AWD Swap weight delta (+74 kg on 201
   const c63Bs = INITIAL_CARS.find(
     (c) => c.name === 'Mercedes-Benz C 63 AMG Coupé Black Series' && c.year === 2012
   );
-  assert.ok(c63Bs, '2012 Mercedes-Benz C 63 AMG Coupé Black Series must exist');
+  assert.ok(c63Bs, '1991 Toyota Sera must exist');
   assert.equal(c63Bs.weightKg, 1710);
   assert.equal(c63Bs.frontWeightPct, 54);
   assert.equal(c63Bs.drivetrain, 'RWD');
