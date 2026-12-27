@@ -18,7 +18,6 @@ import {
   InstalledBuildConfig,
   DEFAULT_INSTALLED_BUILD_CONFIG,
   computeConfiguredCar,
-  autoBuildToTargetClass,
   TransmissionPartOption,
   computeGearingAdjustedSpeed,
   computeGearingAdjustedAccel,
@@ -29,6 +28,7 @@ import { WikiCarImage } from './WikiCarImage';
 import { getDirectWikiImageUrl } from '../services/forzaWikiApi';
 import { ForzaPiBadge } from './ForzaPiBadge';
 import { DlcBadge } from './DlcBadge';
+import { optimizeAutoBuildToTargetClass } from '../utils/autoBuildOptimizer';
 import { BuildConfiguratorBar } from './BuildConfiguratorBar';
 import {
   ForzaTuningTabStrip,
@@ -375,8 +375,8 @@ export const TuningCalculator: React.FC<TuningCalculatorProps> = ({
   };
 
   const handleAutoBuildClass = (cls: PIClass) => {
-    const autoCfg = autoBuildToTargetClass(car, cls, buildPhilosophy, discipline);
-    onChangeBuildConfig(autoCfg);
+    const optimized = optimizeAutoBuildToTargetClass(car, cls, buildPhilosophy, discipline);
+    onChangeBuildConfig(optimized.config);
   };
 
   // Dynamic Setting Mechanical Descriptions for Right-Hand Box
