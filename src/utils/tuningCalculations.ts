@@ -150,7 +150,6 @@ export interface InstalledBuildConfig {
   intercooler?: StandardPartTier;
   oilCooling?: StandardPartTier;
   flywheel?: StandardPartTier;
-  targetPiOverride?: string | null;
 }
 
 export const DEFAULT_INSTALLED_BUILD_CONFIG: InstalledBuildConfig = {
@@ -196,7 +195,6 @@ export const DEFAULT_INSTALLED_BUILD_CONFIG: InstalledBuildConfig = {
   intercooler: 'stock',
   oilCooling: 'stock',
   flywheel: 'stock',
-  targetPiOverride: null,
 };
 
 export interface AspirationOptionItem {
@@ -1267,11 +1265,7 @@ export function computeConfiguredCar(
   let upgradedPiClass: PIClass = stockCar.piClass;
   let upgradedPi = stockCar.pi;
 
-  if (fullConfig.targetPiOverride) {
-    upgradedPi = fullConfig.targetPiOverride;
-    upgradedPiNumber = extractPINumber(upgradedPi);
-    upgradedPiClass = resolvePiClassFromNumber(upgradedPiNumber);
-  } else if (!isCompletelyStock) {
+  if (!isCompletelyStock) {
     upgradedPiNumber = trackScoreToPi(totalTrackScore);
     upgradedPiClass = resolvePiClassFromNumber(upgradedPiNumber);
     upgradedPi = `${upgradedPiClass} ${upgradedPiNumber}`;
@@ -1473,14 +1467,12 @@ export function estimateOptionUpgradeDelta(
   const baseConfig: InstalledBuildConfig = {
     ...DEFAULT_INSTALLED_BUILD_CONFIG,
     ...config,
-    targetPiOverride: null,
-    [configKey]: defaultVal,
+      [configKey]: defaultVal,
   };
   const candConfig: InstalledBuildConfig = {
     ...DEFAULT_INSTALLED_BUILD_CONFIG,
     ...config,
-    targetPiOverride: null,
-    [configKey]: optionId as never,
+      [configKey]: optionId as never,
   };
 
   if (configKey === 'engineSwap') {
@@ -2994,8 +2986,9 @@ export function getUpgradeRules(
 }
 
 /**
- * Automatically selects the optimal Purist or ForzaFire/HokiHoshi 6-Category parts
- * to build a car to the exact ceiling of the chosen target class (D 400 | C 500 | B 600 | A 700 | S1 800 | S2 900 | R 998).
+ * Proposes Purist or ForzaFire/HokiHoshi upgrade parts for the selected target class.
+ * The resulting PI is always calculated from the selected parts by computeConfiguredCar;
+ * this helper never forces the displayed PI to the target-class ceiling.
  */
 export function autoBuildToTargetClass(
   stockCar: Car,
@@ -3051,7 +3044,6 @@ export function autoBuildToTargetClass(
         ? 'race'
         : 'stock',
     rimStyle: 'specialized-light',
-    targetPiOverride: `${targetClass} ${targetCap}`,
   };
 
   // Tire Compound by Discipline & Target Class

@@ -124,6 +124,7 @@ export function extractPIClass(piStr: string): PIClass {
   if (clean.startsWith('S2')) return 'S2';
   if (clean.startsWith('S1')) return 'S1';
   if (clean.startsWith('R')) return 'R';
+  if (clean.startsWith('X')) return 'X';
   if (clean.startsWith('A')) return 'A';
   if (clean.startsWith('B')) return 'B';
   if (clean.startsWith('C')) return 'C';

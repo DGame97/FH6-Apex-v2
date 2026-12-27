@@ -164,8 +164,6 @@ export const UpgradeAdvisor: React.FC<UpgradeAdvisorProps> = ({
     const next: InstalledBuildConfig = {
       ...buildConfig,
       [key]: option.id,
-      // Clear targetPiOverride when user manually selects individual parts
-      targetPiOverride: null,
     };
 
     // Sync intakeManifold <-> inductionUpgrade for NA builds
@@ -445,8 +443,7 @@ export const UpgradeAdvisor: React.FC<UpgradeAdvisorProps> = ({
               {TARGET_CLASSES.map((cls) => {
                 const cap = FH6_CLASS_PI_CAPS[cls];
                 const isCurrentBuildClass =
-                  configuredCar.pi === `${cls} ${cap}` ||
-                  (targetClass === cls && buildConfig.targetPiOverride === `${cls} ${cap}`);
+                  configuredCar.pi === `${cls} ${cap}`;
                 return (
                   <button
                     key={cls}
