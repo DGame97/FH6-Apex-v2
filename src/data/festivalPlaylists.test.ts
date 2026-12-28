@@ -51,7 +51,6 @@ test('Festival Playlist data matches official Series 6/8 car rewards and correct
     [6, 'spring', 'Audi R8 Coupé V10 plus 5.2 FSI quattro', 2013, 'The Trial'],
     [8, 'Series', 'Porsche 911 Turbo S Leichtbau', 1993, 'Series 80%'],
     [8, 'Series', 'Renault 4L Export', 1968, 'Series History'],
-    [8, 'Series', 'Renault 4L Export', 1968, 'Series History'],
     [8, 'summer', 'Acura Integra Type R', 2001, 'Championship'],
     [8, 'summer', 'BMW M3 GTS', 2010, 'Championship'],
     [8, 'summer', 'Opel Manta 400', 1984, 'The Trial'],
@@ -69,8 +68,6 @@ test('Festival Playlist data matches official Series 6/8 car rewards and correct
     [8, 'spring', 'Lamborghini Countach LP5000 QV', 1988, '80% Season'],
     [8, 'spring', 'Lamborghini Veneno', 2013, 'Championship'],
     [8, 'spring', 'Porsche 911 Carrera S', 2019, 'Championship'],
-    [8, 'spring', 'Jaguar Lightweight E-Type', 1964, 'The Trial'],
-    [9, 'Series', 'Hennessey Ford F-150 VelociRaptor 6x6', 2019, 'Series 80%'],
     [8, 'spring', 'Jaguar Lightweight E-Type', 1964, 'The Trial'],
     [9, 'Series', 'Hennessey Ford F-150 VelociRaptor 6x6', 2019, 'Series 80%'],
   ];
