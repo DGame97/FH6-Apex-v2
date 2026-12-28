@@ -17,12 +17,12 @@ test('DlcBadge greys out archived Festival Playlist rewards', () => {
     festivalPlaylistSeries: 6,
     festivalPlaylistSeason: 'AUTUMN — Series 6',
   };
-
   const markup = renderPlaylistBadge(car, new Date('2026-12-28T12:00:00Z'));
-
-  assert.match(markup, /bg-zinc-900\\/95 text-zinc-400 border-zinc-700 shadow-none/);
-  assert.match(markup, /text-zinc-500/);
-  assert.doesNotMatch(markup, /animate-pulse|· LIVE/);
+  assert.ok(markup.includes('bg-zinc-900/95 text-zinc-400 border-zinc-700 shadow-none'));
+  assert.ok(markup.includes('text-zinc-500'));
+  assert.ok(!markup.includes('animate-pulse'));
+  assert.ok(!markup.includes('· LIVE'));
+  assert.ok(markup.includes('PLAYLIST · SERIES 6 - AUTUMN'));
 });
 
 test('DlcBadge highlights and pulses the currently live Festival Playlist reward', () => {
@@ -34,12 +34,10 @@ test('DlcBadge highlights and pulses the currently live Festival Playlist reward
     festivalPlaylistSeries: 8,
     festivalPlaylistSeason: 'SPRING — Series 8',
   };
-
   const markup = renderPlaylistBadge(car, new Date('2026-12-28T12:00:00Z'));
-
-  assert.match(markup, /animate-pulse motion-reduce:animate-none/);
-  assert.match(markup, /PLAYLIST · SERIES 8 - SPRING · LIVE/);
-  assert.match(markup, /bg-black\\/95 text-\\\[#D4FF00\\\] border-\\\[#FF006E\\\]/);
+  assert.ok(markup.includes('animate-pulse motion-reduce:animate-none'));
+  assert.ok(markup.includes('PLAYLIST · SERIES 8 - SPRING · LIVE'));
+  assert.ok(markup.includes('bg-black/95 text-[#D4FF00] border-[#FF006E]'));
 });
 
 test('DlcBadge keeps upcoming Festival Playlist rewards in the normal non-pulsing style', () => {
@@ -51,10 +49,9 @@ test('DlcBadge keeps upcoming Festival Playlist rewards in the normal non-pulsin
     festivalPlaylistSeries: 9,
     festivalPlaylistSeason: 'Series 9 Overall Reward',
   };
-
   const markup = renderPlaylistBadge(car, new Date('2026-12-28T12:00:00Z'));
-
-  assert.match(markup, /PLAYLIST · SERIES 9 OVERALL REWARD/);
-  assert.match(markup, /bg-black\\/95 text-\\\[#D4FF00\\\] border-\\\[#FF006E\\\]/);
-  assert.doesNotMatch(markup, /animate-pulse|· LIVE/);
+  assert.ok(markup.includes('PLAYLIST · SERIES 9 OVERALL REWARD'));
+  assert.ok(markup.includes('bg-black/95 text-[#D4FF00] border-[#FF006E]'));
+  assert.ok(!markup.includes('animate-pulse'));
+  assert.ok(!markup.includes('· LIVE'));
 });
