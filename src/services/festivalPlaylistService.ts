@@ -13,6 +13,7 @@ import {
   SeasonType,
   SeasonalCarReward,
   getCurrentActivePlaylist,
+  isFestivalPlaylistCarNameMatch,
 } from '../data/festivalPlaylists';
 import { fetchCarSpecsFromForzaWiki, mergeWikiSpecsIntoCar } from './forzaWikiApi';
 
@@ -407,15 +408,9 @@ const SEASON_TITLE_CASE: Record<SeasonType, Exclude<Season, 'Series'>> = {
 };
 
 function findRosterMatchForReward(carName: string, year: number): Car | undefined {
-  const lower = carName.toLowerCase().replace(/#/g, '').trim();
-  const exactYear = INITIAL_CARS.find(
-    (c) => c.name.toLowerCase().replace(/#/g, '').trim() === lower && c.year === year
+  return INITIAL_CARS.find((car) =>
+    isFestivalPlaylistCarNameMatch(car.name, carName, year, car.year)
   );
-  if (exactYear) return exactYear;
-  return INITIAL_CARS.find((c) => {
-    const cLower = c.name.toLowerCase().replace(/#/g, '').trim();
-    return (cLower === lower || (c.year === year && (cLower.includes(lower) || lower.includes(cLower))));
-  });
 }
 
 function normalizeOverrideKey(carName: string, year: number): string {
@@ -753,7 +748,9 @@ export function buildFallbackFestivalCar(reward: FestivalRewardEntry): Car {
 
   const seasonLabel =
     reward.season === 'Series'
-      ? `Series ${reward.seriesNumber} Overall Reward`
+      ? reward.category === 'Series History'
+        ? `Series ${reward.seriesNumber} Playlist History Reward`
+        : `Series ${reward.seriesNumber} Overall Reward`
       : `${reward.season.toUpperCase()} — ${reward.series}`;
 
   return {
@@ -838,14 +835,13 @@ export function getFestivalPlaylistBadgeStatus(
 
   const matchingSeriesEntries = FESTIVAL_PLAYLIST_SCHEDULE.filter(
     (entry) =>
-      entry.carName.toLowerCase() === car.name.toLowerCase() &&
-      entry.year === car.year &&
-      entry.seriesNumber === car.festivalPlaylistSeries
+      entry.seriesNumber === car.festivalPlaylistSeries &&
+      isFestivalPlaylistCarNameMatch(car.name, entry.carName, entry.year, car.year)
   );
   if (matchingSeriesEntries.length === 0) return undefined;
 
   const seasonLabel = car.festivalPlaylistSeason || '';
-  const isOverallReward = /overall reward/i.test(seasonLabel);
+  const isOverallReward = /overall reward|playlist history reward/i.test(seasonLabel);
   const seasonMatch = seasonLabel.match(/Summer|Autumn|Winter|Spring/i);
   const normalizedSeason = isOverallReward
     ? 'Series'
@@ -916,18 +912,13 @@ export async function syncFestivalPlaylistCars(
     const seriesNum = reward.seriesNumber;
     const seasonLabel =
       reward.season === 'Series'
-        ? `Series ${reward.seriesNumber} Overall Reward`
+        ? reward.category === 'Series History'
+          ? `Series ${reward.seriesNumber} Playlist History Reward`
+          : `Series ${reward.seriesNumber} Overall Reward`
         : `${reward.season.toUpperCase()} — ${reward.series}`;
 
-    const isNameCandidate = (cName: string) => {
-      const cleanC = cName.toLowerCase().replace(/#/g, '').trim();
-      if (cleanC === cleanTarget) return true;
-      const trimMismatch =
-        cleanC.includes('forza edition') !== cleanTarget.includes('forza edition') ||
-        cleanC.includes('welcome pack') !== cleanTarget.includes('welcome pack');
-      if (trimMismatch) return false;
-      return cleanC.includes(cleanTarget) || cleanTarget.includes(cleanC);
-    };
+    const isNameCandidate = (cName: string) =>
+      isFestivalPlaylistCarNameMatch(cName, reward.carName, reward.year, reward.year);
 
     const existingIdx = nextCars.findIndex((c) => {
       if (!isNameCandidate(c.name)) return false;
