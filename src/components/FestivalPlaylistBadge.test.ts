@@ -1,0 +1,69 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { INITIAL_CARS } from '../data/cars';
+import { FestivalPlaylistBadge } from './FestivalPlaylistBadge';
+
+const renderThumbnailBadge = (car: (typeof INITIAL_CARS)[number], now: Date) =>
+  renderToStaticMarkup(
+    createElement(FestivalPlaylistBadge, { car, variant: 'thumbnail', now })
+  );
+
+test('thumbnail Festival Playlist badge uses border-only pulse and star pulse for live rewards', () => {
+  const car = {
+    ...INITIAL_CARS[0],
+    name: "Porsche #65 Rothsport Racing 911 'Desert Flyer'",
+    year: 1989,
+    obtain: 'Festival Playlist (Series 8 - Spring)',
+    festivalPlaylistSeries: 8,
+    festivalPlaylistSeason: 'SPRING — Series 8',
+  };
+
+  const markup = renderThumbnailBadge(car, new Date('2026-12-28T12:00:00Z'));
+
+  assert.ok(markup.includes('playlist-live-border'));
+  assert.ok(markup.includes('S8 PLAYLIST · LIVE'));
+  assert.ok(markup.includes('bg-black/90 text-[#D4FF00] border-[#FF006E]'));
+  assert.ok(markup.includes('text-[#FF006E] animate-pulse motion-reduce:animate-none'));
+  assert.equal(markup.match(/animate-pulse/g)?.length ?? 0, 1,
+    'only the star uses the pulse utility; the outline uses its dedicated border animation');
+});
+
+test('thumbnail Festival Playlist badge is grey and still for archived rewards', () => {
+  const car = {
+    ...INITIAL_CARS[0],
+    name: 'Nissan 370Z',
+    year: 2010,
+    obtain: 'Festival Playlist (Series 6 - Autumn)',
+    festivalPlaylistSeries: 6,
+    festivalPlaylistSeason: 'AUTUMN — Series 6',
+  };
+
+  const markup = renderThumbnailBadge(car, new Date('2026-12-28T12:00:00Z'));
+
+  assert.ok(markup.includes('bg-zinc-800/95 text-zinc-400 border-zinc-500'));
+  assert.ok(markup.includes('text-zinc-500'));
+  assert.ok(!markup.includes('playlist-live-border'));
+  assert.ok(!markup.includes('animate-pulse'));
+  assert.ok(!markup.includes('· LIVE'));
+});
+
+test('thumbnail Festival Playlist badge keeps upcoming rewards bright and still', () => {
+  const car = {
+    ...INITIAL_CARS[0],
+    name: 'Subaru Forester STi Version',
+    year: 2005,
+    obtain: 'Festival Playlist (Series 9 Overall Reward)',
+    festivalPlaylistSeries: 9,
+    festivalPlaylistSeason: 'Series 9 Overall Reward',
+  };
+
+  const markup = renderThumbnailBadge(car, new Date('2026-12-28T12:00:00Z'));
+
+  assert.ok(markup.includes('bg-black/90 text-[#D4FF00] border-[#FF006E]'));
+  assert.ok(markup.includes('text-[#FF006E]'));
+  assert.ok(!markup.includes('playlist-live-border'));
+  assert.ok(!markup.includes('animate-pulse'));
+  assert.ok(!markup.includes('· LIVE'));
+});
