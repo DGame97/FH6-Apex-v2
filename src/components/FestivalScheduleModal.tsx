@@ -256,8 +256,10 @@ export const FestivalScheduleModal: React.FC<FestivalScheduleModalProps> = ({
                           : 'bg-zinc-800 text-[#D4FF00] border border-white/10'
                       }`}
                     >
-                      {entry.category === 'Series History' || entry.points === 0
+                      {entry.category === 'Series History'
                         ? 'HISTORY'
+                        : entry.points === 0
+                        ? entry.category.toUpperCase()
                         : `${entry.points} PTS`}
                     </span>
 
