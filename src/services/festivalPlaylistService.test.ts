@@ -184,6 +184,13 @@ test('Official Series 6 and Series 8 playlist activity cars receive the correct 
   const series8LiveCars = [
     {
       ...INITIAL_CARS[0],
+      name: 'Renault 4L Export',
+      year: 1968,
+      festivalPlaylistSeries: 8,
+      festivalPlaylistSeason: 'Series 8 Overall Reward',
+    },
+    {
+      ...INITIAL_CARS[0],
       name: 'Porsche 911 Turbo S Leichtbau',
       year: 1993,
       festivalPlaylistSeries: 8,
@@ -210,15 +217,31 @@ test('Official Series 6 and Series 8 playlist activity cars receive the correct 
       festivalPlaylistSeries: 8,
       festivalPlaylistSeason: 'SPRING — Series 8',
     },
+    {
+      ...INITIAL_CARS[0],
+      name: 'Jaguar Lightweight E-Type',
+      year: 1964,
+      festivalPlaylistSeries: 8,
+      festivalPlaylistSeason: 'SPRING — Series 8',
+    },
   ];
 
   for (const car of series8LiveCars) {
     assert.equal(
       getFestivalPlaylistBadgeStatus(car, currentSeries8Spring),
       'LIVE',
-      `${car.name} should be LIVE in Series 8 Spring`
+      `${car.name} should be LIVE in Series 8 Spring / Series rewards`
     );
   }
+
+  const series9Hennessey = {
+    ...INITIAL_CARS[0],
+    name: 'Hennessey Ford F-150 VelociRaptor 6x6',
+    year: 2019,
+    festivalPlaylistSeries: 9,
+    festivalPlaylistSeason: 'Series 9 Overall Reward',
+  };
+  assert.equal(getFestivalPlaylistBadgeStatus(series9Hennessey, currentSeries8Spring), 'UPCOMING');
 });
 
 
@@ -260,9 +283,15 @@ test('syncFestivalPlaylistCars unlocks Series 1-8 Summer rewards, enriches metad
     'Fiat Panda',
     'Hillman Imp',
     'Mazda TRMNL Racing RX-7',
+    'Renault 4L Export',
     'Datsun #46 V-Sport 1600 WTAC',
   ]);
-  assert.equal(firstRun.newlyAddedCount, 7);
+  assert.equal(firstRun.newlyAddedCount, 8);
+
+  const renault4l = firstRun.updatedCars.find((c) => c.name === 'Renault 4L Export');
+  assert.ok(renault4l);
+  assert.equal(renault4l.festivalPlaylistSeries, 8);
+  assert.equal(renault4l.festivalPlaylistSeason, 'Series 8 Overall Reward');
 
   // Upcoming drops (Series 8 Autumn/Winter/Spring & Series 9) must NOT be added yet
   assert.equal(
@@ -334,7 +363,7 @@ test('getCarUnlockCountdown and Europe/Budapest formatHungaryTimeLabel format CE
   assert.equal(formatHungaryTimeLabel(winterReset.nextResetUtcIso).split('·')[1]?.trim(), '15:30 CET');
 });
 
-test('getFestivalPlaylistScheduleWithStatus partitions Series 1-9 into Available (>= 50) and 22 Upcoming drops', () => {
+test('getFestivalPlaylistScheduleWithStatus partitions Series 1-9 into Available (>= 50) and 23 Upcoming drops', () => {
   const dec10Morning = new Date('2026-12-10T13:23:00Z');
   const schedule = getFestivalPlaylistScheduleWithStatus(dec10Morning);
 
@@ -342,7 +371,7 @@ test('getFestivalPlaylistScheduleWithStatus partitions Series 1-9 into Available
   const upcoming = schedule.filter((s) => s.status === 'UPCOMING');
 
   assert.ok(available.length >= 50, `Expected >= 50 available rewards, got ${available.length}`);
-  assert.equal(upcoming.length, 22);
+  assert.equal(upcoming.length, 23);
   assert.deepEqual(
     upcoming.map((u) => u.carName),
     [
@@ -363,7 +392,7 @@ test('getFestivalPlaylistScheduleWithStatus partitions Series 1-9 into Available
       'Lamborghini Veneno',
       'Porsche 911 Carrera S',
       'Subaru Forester STi Version',
-      'Renault 4L Export',
+      'Hennessey Ford F-150 VelociRaptor 6x6',
       'Subaru Outback Wilderness',
       'Lexus GX 550 Overtrail',
       'Land Rover Range Rover',
