@@ -1,13 +1,16 @@
 import React from 'react';
 import { Car, DLCPack, resolveCarDLCPack } from '../data/cars';
+import { getFestivalPlaylistBadgeStatus } from '../services/festivalPlaylistService';
 
 interface DlcBadgeProps {
   car?: Car;
   pack?: DLCPack;
   className?: string;
+  /** Optional clock override for deterministic schedule rendering and tests. */
+  now?: Date;
 }
 
-export const DlcBadge: React.FC<DlcBadgeProps> = ({ car, pack, className = '' }) => {
+export const DlcBadge: React.FC<DlcBadgeProps> = ({ car, pack, className = '', now }) => {
   if (car && (/festival playlist/i.test(car.obtain || '') || car.festivalPlaylistSeries)) {
     const rawObtain = car.obtain || '';
     const match = rawObtain.match(/Festival Playlist\s*\((.*?)\)/i);
@@ -16,13 +19,30 @@ export const DlcBadge: React.FC<DlcBadgeProps> = ({ car, pack, className = '' })
       : car.festivalPlaylistSeries
       ? `SERIES ${car.festivalPlaylistSeries}`
       : 'REWARD';
+    const playlistStatus = getFestivalPlaylistBadgeStatus(car, now);
+    const isPast = playlistStatus === 'PAST';
+    const isLive = playlistStatus === 'LIVE';
+    const statusTitle =
+      playlistStatus === 'LIVE'
+        ? 'Reward is live now'
+        : playlistStatus === 'UPCOMING'
+        ? 'Reward is upcoming'
+        : playlistStatus === 'PAST'
+        ? 'Reward period has ended'
+        : 'Schedule status unavailable';
+
     return (
       <span
-        className={`inline-flex items-center gap-1 text-[10px] font-mono font-black uppercase tracking-wider px-2 py-0.5 rounded-[2px] bg-black/95 text-[#D4FF00] border border-[#FF006E] shadow-[0_0_8px_rgba(255,0,110,0.4)] shrink-0 truncate max-w-[260px] ${className}`}
-        title={`Official Forza Horizon 6 Festival Playlist Reward: ${rawObtain || `Series ${car.festivalPlaylistSeries}`}`}
+        data-testid="dlc-badge-festival-playlist"
+        className={`inline-flex items-center gap-1 text-[10px] font-mono font-black uppercase tracking-wider px-2 py-0.5 rounded-[2px] border shadow-sm shrink-0 truncate max-w-[260px] ${
+          isPast
+            ? 'bg-zinc-900/95 text-zinc-400 border-zinc-700 shadow-none'
+            : 'bg-black/95 text-[#D4FF00] border-[#FF006E] shadow-[0_0_8px_rgba(255,0,110,0.4)]'
+        } ${isLive ? 'animate-pulse motion-reduce:animate-none' : ''} ${className}`}
+        title={`Official Forza Horizon 6 Festival Playlist Reward: ${rawObtain || `Series ${car.festivalPlaylistSeries}`} · ${statusTitle}`}
       >
-        <span className="text-[#FF006E]">★</span>
-        <span>PLAYLIST · {seasonLabel}</span>
+        <span className={isPast ? 'text-zinc-500' : 'text-[#FF006E]'}>★</span>
+        <span>PLAYLIST · {seasonLabel}{isLive ? ' · LIVE' : ''}</span>
       </span>
     );
   }

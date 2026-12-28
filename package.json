@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test": "tsx --test src/data/festivalPlaylists.test.ts src/hooks/useInputMode.test.ts src/services/festivalPlaylistService.test.ts src/services/forzaWikiApi.test.ts src/utils/carRosterSortFilter.test.ts src/utils/piClassOptions.test.ts src/utils/tuningCalculations.test.ts src/utils/workspace.test.ts"
+    "test": "tsx --test src/components/DlcBadge.test.ts src/data/festivalPlaylists.test.ts src/hooks/useInputMode.test.ts src/services/festivalPlaylistService.test.ts src/services/forzaWikiApi.test.ts src/utils/carRosterSortFilter.test.ts src/utils/piClassOptions.test.ts src/utils/tuningCalculations.test.ts src/utils/workspace.test.ts"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
