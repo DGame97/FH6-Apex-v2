@@ -11,6 +11,7 @@ import {
 import { ForzaPiBadge, resolveRarityBannerClass } from './ForzaPiBadge';
 import { WikiCarImage } from './WikiCarImage';
 import { DlcBadge } from './DlcBadge';
+import { FestivalPlaylistBadge } from './FestivalPlaylistBadge';
 import { ManufacturerLogo } from './ManufacturerLogo';
 import {
   Wrench,
@@ -1463,10 +1464,6 @@ export const CarRoster: React.FC<CarRosterProps> = ({
                 const makeName = car.make || extractManufacturer(car.name);
                 const carClass = car.piClass || extractPIClass(car.pi);
                 const carPiNum = extractPINumber(car.pi);
-                const playlistBadgeStatus = car.festivalPlaylistSeries
-                  ? getFestivalPlaylistBadgeStatus(car)
-                  : undefined;
-
                 return (
                   <button
                     key={car.id}
@@ -1514,30 +1511,7 @@ export const CarRoster: React.FC<CarRosterProps> = ({
                         theme={theme}
                       />
                       {car.festivalPlaylistSeries ? (
-                        <span
-                          data-testid={`festival-playlist-badge-${car.id}`}
-                          title={
-                            playlistBadgeStatus === 'LIVE'
-                              ? 'Festival Playlist reward is live now'
-                              : playlistBadgeStatus === 'UPCOMING'
-                              ? 'Festival Playlist reward is upcoming'
-                              : playlistBadgeStatus === 'PAST'
-                              ? 'Festival Playlist reward has ended'
-                              : 'Festival Playlist schedule status unavailable'
-                          }
-                          className={`absolute top-1 right-1 px-1.5 py-0.5 text-[9px] font-mono font-black uppercase tracking-wider shadow-sm z-10 pointer-events-none border ${
-                            playlistBadgeStatus === 'PAST'
-                              ? 'bg-zinc-800/95 text-zinc-400 border-zinc-500'
-                              : 'bg-black/90 text-[#D4FF00] border-[#FF006E]'
-                          } ${
-                            playlistBadgeStatus === 'LIVE'
-                              ? 'animate-pulse motion-reduce:animate-none'
-                              : ''
-                          }`}
-                        >
-                          S{car.festivalPlaylistSeries} PLAYLIST
-                          {playlistBadgeStatus === 'LIVE' ? ' · LIVE' : ''}
-                        </span>
+                        <FestivalPlaylistBadge car={car} variant="thumbnail" />
                       ) : car.dlcPack === 'Car Pass' ? (
                         <span className="absolute top-1 right-1 px-1.5 py-0.5 text-[9px] font-mono font-black uppercase tracking-wider bg-black/90 text-[#38BDF8] border border-[#0284C7] shadow-sm z-10 pointer-events-none">
                           CAR PASS{car.carPassBadgeNumber ? ` #${car.carPassBadgeNumber}` : ''}
