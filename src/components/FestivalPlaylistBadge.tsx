@@ -17,7 +17,7 @@ export const FestivalPlaylistBadge: React.FC<FestivalPlaylistBadgeProps> = ({
   now,
 }) => {
   const rawObtain = car.obtain || '';
-  const match = rawObtain.match(/Festival Playlist\\s*\\((.*?)\\)/i);
+  const match = rawObtain.match(/Festival Playlist\s*\((.*?)\)/i);
   const seasonLabel = match
     ? match[1].replace('•', '·').toUpperCase()
     : car.festivalPlaylistSeries
