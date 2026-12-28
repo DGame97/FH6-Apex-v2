@@ -191,6 +191,13 @@ test('Official Series 6 and Series 8 playlist activity cars receive the correct 
     },
     {
       ...INITIAL_CARS[0],
+      name: 'Mazda TRMNL Racing RX-7',
+      year: 1993,
+      festivalPlaylistSeries: 8,
+      festivalPlaylistSeason: 'Series 8 Overall Reward',
+    },
+    {
+      ...INITIAL_CARS[0],
       name: 'Porsche 911 Turbo S Leichtbau',
       year: 1993,
       festivalPlaylistSeries: 8,
