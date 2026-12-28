@@ -30,7 +30,7 @@ test('FH6_FESTIVAL_PLAYLISTS contains full Series 1 through Series 9 with exact 
   assert.equal(s9.seriesRewards[1].carName, 'Renault 4L Export');
 });
 
-test('Series 6 and Series 8 include all car rewards listed in the official Forza.net playlist hub', () => {
+test('Series 6 and Series 8 include all previously missing official playlist activity and secondary car rewards', () => {
   // Source: https://forza.net/fh6playlists
   const officialCarRewards: Array<[number, string, string, number, string]> = [
     [6, 'Series', 'Lamborghini Espada 400 GT', 1973, 'Series History'],
