@@ -505,6 +505,8 @@ export const FH6_FESTIVAL_PLAYLISTS: SeriesPlaylist[] = [
     seriesRewards: [
       { carName: 'Mazda TRMNL Racing RX-7', year: 1993, points: 60, isNewToHorizon: true, category: 'Series 50%' },
       { carName: 'Porsche 911 Turbo S Leichtbau', year: 1993, points: 120, isNewToHorizon: false, category: 'Series 80%' },
+      // Official Playlist History reward: 1,600 points accumulated over multiple series.
+      { carName: 'Renault 4L Export', year: 1968, points: 1600, isNewToHorizon: true, category: 'Series History' },
     ],
     seasons: {
       summer: {
@@ -568,6 +570,7 @@ export const FH6_FESTIVAL_PLAYLISTS: SeriesPlaylist[] = [
           { carName: 'Lamborghini Countach LP5000 QV', year: 1988, points: 30, isNewToHorizon: false, category: '80% Season' },
           { carName: 'Lamborghini Veneno', year: 2013, points: 0, isNewToHorizon: false, category: 'Championship' },
           { carName: 'Porsche 911 Carrera S', year: 2019, points: 0, isNewToHorizon: false, category: 'Championship' },
+          { carName: 'Jaguar Lightweight E-Type', year: 1964, points: 0, isNewToHorizon: false, category: 'The Trial' },
         ],
       },
     },
@@ -581,7 +584,7 @@ export const FH6_FESTIVAL_PLAYLISTS: SeriesPlaylist[] = [
     endDate: '2027-01-28',
     seriesRewards: [
       { carName: 'Subaru Forester STi Version', year: 2005, points: 60, isNewToHorizon: true, category: 'Series 50%' },
-      { carName: 'Renault 4L Export', year: 1968, points: 0, isNewToHorizon: true, category: 'Series History' },
+      { carName: 'Hennessey Ford F-150 VelociRaptor 6x6', year: 2019, points: 120, isNewToHorizon: false, category: 'Series 80%' },
     ],
     seasons: {
       summer: {
