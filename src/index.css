@@ -97,3 +97,28 @@ input[type='range'].fh-slider::-moz-range-thumb {
 .fh-hscroll::-webkit-scrollbar-thumb:hover {
   background: #ff006e;
 }
+
+
+/* Keep the live Festival Playlist badge steady while its pink outline breathes. */
+@keyframes playlist-live-border-pulse {
+  0%,
+  100% {
+    border-color: rgba(255, 0, 110, 1);
+    box-shadow: 0 0 8px rgba(255, 0, 110, 0.4);
+  }
+
+  50% {
+    border-color: rgba(255, 0, 110, 0.3);
+    box-shadow: 0 0 2px rgba(255, 0, 110, 0.12);
+  }
+}
+
+.playlist-live-border {
+  animation: playlist-live-border-pulse 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .playlist-live-border {
+    animation: none;
+  }
+}
