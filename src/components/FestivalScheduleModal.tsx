@@ -250,15 +250,19 @@ export const FestivalScheduleModal: React.FC<FestivalScheduleModalProps> = ({
                     <span
                       className={`px-2 py-0.5 text-[10px] font-mono font-black uppercase tracking-wider ${
                         entry.category === 'Series History' || entry.points === 0
-                          ? 'bg-amber-500 text-black'
+                          ? entry.category === 'Series History'
+                            ? 'bg-amber-500 text-black'
+                            : 'bg-violet-600 text-white'
                           : isLight
                           ? 'bg-zinc-900 text-[#D4FF00]'
                           : 'bg-zinc-800 text-[#D4FF00] border border-white/10'
                       }`}
                     >
-                      {entry.category === 'Series History' || entry.points === 0
+                      {entry.category === 'Series History'
                         ? 'HISTORY'
-                        : `${entry.points} PTS`}
+                        : entry.points > 0
+                        ? `${entry.points} PTS`
+                        : entry.category.toUpperCase()}
                     </span>
 
                     {entry.isNewToHorizon && (
