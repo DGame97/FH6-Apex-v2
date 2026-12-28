@@ -107,3 +107,27 @@ test('thumbnail Festival Playlist badge does not present an unresolved reward as
   assert.ok(!heroMarkup.includes('animate-pulse'));
   assert.ok(!heroMarkup.includes('· LIVE'));
 });
+
+
+test('Audi Series 6 Winter badge is archived in both thumbnail and hero images during Series 8 Spring', () => {
+  const car = {
+    ...INITIAL_CARS[0],
+    name: 'Audi #2 Audi Sport quattro S1',
+    year: 1986,
+    festivalPlaylistSeries: 6,
+    festivalPlaylistSeason: 'WINTER — Series 6',
+  };
+  const now = new Date('2026-12-28T12:00:00Z');
+  const thumbnail = renderThumbnailBadge(car, now);
+  const hero = renderToStaticMarkup(
+    createElement(FestivalPlaylistBadge, { car, variant: 'hero', now })
+  );
+
+  assert.ok(thumbnail.includes('bg-zinc-800/95 text-zinc-400 border-zinc-500'));
+  assert.ok(!thumbnail.includes('· LIVE'));
+  assert.ok(!thumbnail.includes('animate-pulse'));
+
+  assert.ok(hero.includes('bg-zinc-900/95 text-zinc-400 border-zinc-700 shadow-none'));
+  assert.ok(!hero.includes('· LIVE'));
+  assert.ok(!hero.includes('animate-pulse'));
+});
