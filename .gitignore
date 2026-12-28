@@ -2,6 +2,15 @@ node_modules/
 build/
 dist/
 coverage/
+.cache/
+.vite/
+.turbo/
+cache/
+tmp/
+temp/
+*.tmp
+*.temp
+*.bak
 .DS_Store
 *.log
 .env*
