@@ -10,6 +10,7 @@ export interface SeasonalCarReward {
     | '80% Season'
     | 'The Trial'
     | 'Championship'
+    | 'Collectibles'
     | 'Series 50%'
     | 'Series 80%'
     | 'Series History';
@@ -363,6 +364,7 @@ export const FH6_FESTIVAL_PLAYLISTS: SeriesPlaylist[] = [
     seriesRewards: [
       { carName: 'BMW M4 CS', year: 2025, points: 80, isNewToHorizon: true, category: 'Series 50%' },
       { carName: 'Koenigsegg One:1', year: 2015, points: 160, isNewToHorizon: false, category: 'Series 80%' },
+      { carName: 'Lamborghini Espada 400 GT', year: 1973, points: 1100, isNewToHorizon: false, category: 'Series History' },
     ],
     seasons: {
       summer: {
@@ -374,7 +376,11 @@ export const FH6_FESTIVAL_PLAYLISTS: SeriesPlaylist[] = [
         endDate: '2026-10-15',
         rewards: [
           { carName: 'Honda Prelude Type SH', year: 2000, points: 20, isNewToHorizon: true, category: '50% Season' },
-          { carName: 'Toyota Corolla SR5', year: 1974, points: 40, isNewToHorizon: false, category: '80% Season' },
+          { carName: 'Toyota Corolla SR5', year: 1973, points: 40, isNewToHorizon: false, category: '80% Season' },
+          { carName: 'Chevrolet Corvette ZR-1', year: 1970, points: 0, isNewToHorizon: false, category: 'Championship' },
+          { carName: 'BMW 2002 Turbo', year: 1973, points: 0, isNewToHorizon: false, category: 'Championship' },
+          { carName: 'Dodge Coronet Super Bee', year: 1970, points: 0, isNewToHorizon: false, category: 'Championship' },
+          { carName: 'Volkswagen #34 Andretti Rally Cross Beetle', year: 2017, points: 0, isNewToHorizon: false, category: 'The Trial' },
         ],
       },
       autumn: {
@@ -387,6 +393,10 @@ export const FH6_FESTIVAL_PLAYLISTS: SeriesPlaylist[] = [
         rewards: [
           { carName: 'DeBerti Ford Mustang GT', year: 2018, points: 20, isNewToHorizon: false, category: '50% Season' },
           { carName: 'Nissan 370Z', year: 2010, points: 40, isNewToHorizon: false, category: '80% Season' },
+          { carName: 'Plymouth Cuda 426 HEMI', year: 1971, points: 0, isNewToHorizon: false, category: 'Championship' },
+          { carName: 'BMW Z4 M Coupé', year: 2008, points: 0, isNewToHorizon: false, category: 'Championship' },
+          { carName: 'Ford Focus RS', year: 2017, points: 0, isNewToHorizon: false, category: 'Championship' },
+          { carName: 'Mercedes-Benz AMG Black Series', year: 2020, points: 0, isNewToHorizon: false, category: 'The Trial' },
         ],
       },
       winter: {
@@ -398,7 +408,11 @@ export const FH6_FESTIVAL_PLAYLISTS: SeriesPlaylist[] = [
         endDate: '2026-10-29',
         rewards: [
           { carName: 'Saleen S7', year: 2004, points: 20, isNewToHorizon: false, category: '50% Season' },
-          { carName: '#2 Audi Sport quattro S1', year: 1986, points: 40, isNewToHorizon: false, category: '80% Season' },
+          { carName: 'Audi #2 Audi Sport quattro S1', year: 1986, points: 40, isNewToHorizon: false, category: '80% Season' },
+          { carName: 'Polaris RZR Pro XP Factory Racing Limited Edition', year: 2021, points: 0, isNewToHorizon: false, category: 'Championship' },
+          { carName: 'Honda Beat', year: 1991, points: 0, isNewToHorizon: false, category: 'Championship' },
+          { carName: 'Nissan Skyline GTS-R', year: 1987, points: 0, isNewToHorizon: false, category: 'Championship' },
+          { carName: 'Toyota Camry TRD', year: 2023, points: 0, isNewToHorizon: false, category: 'The Trial' },
         ],
       },
       spring: {
@@ -411,6 +425,9 @@ export const FH6_FESTIVAL_PLAYLISTS: SeriesPlaylist[] = [
         rewards: [
           { carName: 'Holden Monaro GTS 327', year: 1968, points: 20, isNewToHorizon: true, category: '50% Season' },
           { carName: 'Honda CR-X SiR', year: 1991, points: 40, isNewToHorizon: false, category: '80% Season' },
+          { carName: 'Lancia Delta HF Integrale EVO', year: 1992, points: 0, isNewToHorizon: false, category: 'Championship' },
+          { carName: 'Porsche Cayman GT3 WTAC', year: 2005, points: 0, isNewToHorizon: false, category: 'Championship' },
+          { carName: 'Audi R8 Coupe V10 plus 5.2 FSI quattro', year: 2013, points: 0, isNewToHorizon: false, category: 'The Trial' },
         ],
       },
     },
@@ -485,6 +502,8 @@ export const FH6_FESTIVAL_PLAYLISTS: SeriesPlaylist[] = [
     endDate: '2026-12-31',
     seriesRewards: [
       { carName: 'Mazda TRMNL Racing RX-7', year: 1993, points: 60, isNewToHorizon: true, category: 'Series 50%' },
+      { carName: 'Porsche 911 Turbo S Leichtbau', year: 1993, points: 120, isNewToHorizon: false, category: 'Series 80%' },
+      { carName: 'Renault 4L Export', year: 1968, points: 1600, isNewToHorizon: false, category: 'Series History' },
     ],
     seasons: {
       summer: {
@@ -497,6 +516,9 @@ export const FH6_FESTIVAL_PLAYLISTS: SeriesPlaylist[] = [
         rewards: [
           { carName: 'Datsun #46 V-Sport 1600 WTAC', year: 1971, points: 15, isNewToHorizon: true, category: '50% Season' },
           { carName: 'De Tomaso Pantera GT5', year: 1984, points: 30, isNewToHorizon: false, category: '80% Season' },
+          { carName: 'Acura Integra Type R', year: 2001, points: 0, isNewToHorizon: false, category: 'Championship' },
+          { carName: 'BMW M3 GTS', year: 2010, points: 0, isNewToHorizon: false, category: 'Championship' },
+          { carName: 'Opel Manta 400', year: 1984, points: 0, isNewToHorizon: false, category: 'The Trial' },
         ],
       },
       autumn: {
@@ -508,6 +530,11 @@ export const FH6_FESTIVAL_PLAYLISTS: SeriesPlaylist[] = [
         endDate: '2026-12-17',
         rewards: [
           { carName: 'Ford F-150 SVT Raptor', year: 2011, points: 15, isNewToHorizon: false, category: '50% Season' },
+          { carName: 'Mercedes-AMG GT R', year: 2017, points: 30, isNewToHorizon: false, category: '80% Season' },
+          { carName: 'Holden Torana A9X', year: 1977, points: 0, isNewToHorizon: false, category: 'Championship' },
+          { carName: 'Nissan Z NISMO', year: 2024, points: 0, isNewToHorizon: false, category: 'Championship' },
+          { carName: 'Porsche #185 959 Prodrive Rally Raid', year: 1985, points: 0, isNewToHorizon: false, category: 'Championship' },
+          { carName: 'Maserati MC20', year: 2022, points: 0, isNewToHorizon: false, category: 'The Trial' },
         ],
       },
       winter: {
@@ -519,6 +546,11 @@ export const FH6_FESTIVAL_PLAYLISTS: SeriesPlaylist[] = [
         endDate: '2026-12-24',
         rewards: [
           { carName: 'Toyota 4Runner TRD Pro', year: 2025, points: 15, isNewToHorizon: true, category: '50% Season' },
+          { carName: 'Lancia 037 Stradale', year: 1982, points: 30, isNewToHorizon: false, category: '80% Season' },
+          { carName: 'Honda NSX-R', year: 1992, points: 0, isNewToHorizon: false, category: 'Collectibles' },
+          { carName: 'Ford GT', year: 2017, points: 0, isNewToHorizon: false, category: 'Championship' },
+          { carName: 'Alfa Romeo 33 Stradale', year: 1968, points: 0, isNewToHorizon: false, category: 'Championship' },
+          { carName: 'Zenvo TSR-S', year: 2019, points: 0, isNewToHorizon: false, category: 'The Trial' },
         ],
       },
       spring: {
@@ -530,6 +562,10 @@ export const FH6_FESTIVAL_PLAYLISTS: SeriesPlaylist[] = [
         endDate: '2026-12-31',
         rewards: [
           { carName: "Porsche #65 Rothsport Racing 911 'Desert Flyer'", year: 1989, points: 15, isNewToHorizon: false, category: '50% Season' },
+          { carName: 'Lamborghini Countach LP5000 QV', year: 1988, points: 30, isNewToHorizon: false, category: '80% Season' },
+          { carName: 'Lamborghini Veneno', year: 2013, points: 0, isNewToHorizon: false, category: 'Championship' },
+          { carName: 'Porsche 911 Carrera S', year: 2019, points: 0, isNewToHorizon: false, category: 'Championship' },
+          { carName: 'Jaguar Lightweight E-Type', year: 1964, points: 0, isNewToHorizon: false, category: 'The Trial' },
         ],
       },
     },
@@ -637,21 +673,47 @@ export function getCurrentActivePlaylist(now: Date = new Date()): {
 }
 
 function normalizeCarNameForPlaylistMatch(name: string): string {
-  return name.toLowerCase().replace(/#/g, '').trim();
+  return name
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/#/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+    .replace(/\s+/g, ' ');
 }
 
-function isPlaylistRewardMatch(carName: string, rewardName: string, rewardYear: number, carYear?: number): boolean {
+function isOrderedTokenMatch(longerName: string, shorterName: string): boolean {
+  const longerTokens = longerName.split(' ');
+  const shorterTokens = shorterName.split(' ');
+  let matchIndex = 0;
+
+  for (const token of longerTokens) {
+    if (token === shorterTokens[matchIndex]) matchIndex += 1;
+    if (matchIndex === shorterTokens.length) return true;
+  }
+
+  return false;
+}
+
+export function isFestivalPlaylistCarNameMatch(carName: string, rewardName: string, rewardYear: number, carYear?: number): boolean {
   if (carYear && rewardYear !== carYear) return false;
   const clean = normalizeCarNameForPlaylistMatch(carName);
   const rewClean = normalizeCarNameForPlaylistMatch(rewardName);
 
-  // Prevent Forza Edition or Welcome Pack trims from matching base playlist reward entries
+  // Prevent Forza Edition or Welcome Pack trims from matching base playlist reward entries.
   const isSpecialTrimMismatch =
     clean.includes('forza edition') !== rewClean.includes('forza edition') ||
     clean.includes('welcome pack') !== rewClean.includes('welcome pack');
   if (isSpecialTrimMismatch) return false;
 
-  return clean === rewClean || rewClean.includes(clean) || clean.includes(rewClean);
+  return (
+    clean === rewClean ||
+    rewClean.includes(clean) ||
+    clean.includes(rewClean) ||
+    isOrderedTokenMatch(clean, rewClean) ||
+    isOrderedTokenMatch(rewClean, clean)
+  );
 }
 
 /**
@@ -672,11 +734,13 @@ export function getCarFestivalPlaylistBadge(
   // Traverse from latest series to earliest so current/most recent series takes priority
   for (const series of [...FH6_FESTIVAL_PLAYLISTS].reverse()) {
     for (const sr of series.seriesRewards) {
-      if (isPlaylistRewardMatch(carName, sr.carName, sr.year, year)) {
+      if (isFestivalPlaylistCarNameMatch(carName, sr.carName, sr.year, year)) {
         return {
           seriesNumber: series.seriesNumber,
           seriesTitle: series.seriesTitle,
-          seasonTitle: `Series ${series.seriesNumber} Overall Reward`,
+          seasonTitle: sr.category === 'Series History'
+            ? `Series ${series.seriesNumber} Playlist History Reward`
+            : `Series ${series.seriesNumber} Overall Reward`,
           category: sr.category,
         };
       }
@@ -684,7 +748,7 @@ export function getCarFestivalPlaylistBadge(
 
     for (const [seasonKey, seasonObj] of Object.entries(series.seasons)) {
       for (const rew of seasonObj.rewards) {
-        if (isPlaylistRewardMatch(carName, rew.carName, rew.year, year)) {
+        if (isFestivalPlaylistCarNameMatch(carName, rew.carName, rew.year, year)) {
           return {
             seriesNumber: series.seriesNumber,
             seriesTitle: series.seriesTitle,
