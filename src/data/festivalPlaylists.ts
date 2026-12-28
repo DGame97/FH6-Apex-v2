@@ -380,6 +380,7 @@ export const FH6_FESTIVAL_PLAYLISTS: SeriesPlaylist[] = [
           { carName: 'Chevrolet Corvette ZR-1', year: 1970, points: 0, isNewToHorizon: false, category: 'Championship' },
           { carName: 'BMW 2002 Turbo', year: 1973, points: 0, isNewToHorizon: false, category: 'Championship' },
           { carName: 'Dodge Coronet Super Bee', year: 1970, points: 0, isNewToHorizon: false, category: 'Championship' },
+          // Official hub shortens this to "2017 Volkswagen #34 Andretti Rally Cross Beetle"; use the roster's canonical name.
           { carName: 'Volkswagen #34 Volkswagen Andretti Rally Cross Beetle', year: 2017, points: 0, isNewToHorizon: false, category: 'The Trial' },
         ],
       },
@@ -396,6 +397,7 @@ export const FH6_FESTIVAL_PLAYLISTS: SeriesPlaylist[] = [
           { carName: 'Plymouth Cuda 426 HEMI', year: 1971, points: 0, isNewToHorizon: false, category: 'Championship' },
           { carName: 'BMW Z4 M Coupé', year: 2008, points: 0, isNewToHorizon: false, category: 'Championship' },
           { carName: 'Ford Focus RS', year: 2017, points: 0, isNewToHorizon: false, category: 'Championship' },
+          // Official hub labels this "2020 Mercedes-Benz AMG Black Series"; this is the matching 2020 roster entry.
           { carName: "Mercedes-AMG GT Black Series 'Welcome Pack'", year: 2020, points: 0, isNewToHorizon: false, category: 'The Trial' },
         ],
       },
@@ -529,6 +531,7 @@ export const FH6_FESTIVAL_PLAYLISTS: SeriesPlaylist[] = [
         endDate: '2026-12-17',
         rewards: [
           { carName: 'Ford F-150 SVT Raptor', year: 2011, points: 15, isNewToHorizon: false, category: '50% Season' },
+          // Official hub spells this "2017 Mercedes-AMG GGT R"; the roster's canonical model is GT R.
           { carName: 'Mercedes-AMG GT R', year: 2017, points: 30, isNewToHorizon: false, category: '80% Season' },
           { carName: 'Holden Torana A9X', year: 1977, points: 0, isNewToHorizon: false, category: 'Championship' },
           { carName: 'Nissan Z NISMO', year: 2024, points: 0, isNewToHorizon: false, category: 'Championship' },
