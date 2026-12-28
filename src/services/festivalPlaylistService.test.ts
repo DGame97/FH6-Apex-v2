@@ -158,6 +158,70 @@ test('Festival Playlist badge parser safely normalizes all four season labels', 
   }
 });
 
+test('Official Series 6 and Series 8 playlist activity cars receive the correct badge status', () => {
+  const duringSeries6Summer = new Date('2026-10-10T12:00:00Z');
+  const currentSeries8Spring = new Date('2026-12-28T12:00:00Z');
+
+  const series6SummerReward = {
+    ...INITIAL_CARS[0],
+    name: 'Chevrolet Corvette ZR-1',
+    year: 1970,
+    festivalPlaylistSeries: 6,
+    festivalPlaylistSeason: 'SUMMER — Series 6',
+  };
+  assert.equal(getFestivalPlaylistBadgeStatus(series6SummerReward, duringSeries6Summer), 'LIVE');
+  assert.equal(getFestivalPlaylistBadgeStatus(series6SummerReward, currentSeries8Spring), 'PAST');
+
+  const series6HistoryReward = {
+    ...INITIAL_CARS[0],
+    name: 'Lamborghini Espada 400 GT',
+    year: 1973,
+    festivalPlaylistSeries: 6,
+    festivalPlaylistSeason: 'Series 6 Overall Reward',
+  };
+  assert.equal(getFestivalPlaylistBadgeStatus(series6HistoryReward, duringSeries6Summer), 'LIVE');
+
+  const series8LiveCars = [
+    {
+      ...INITIAL_CARS[0],
+      name: 'Porsche 911 Turbo S Leichtbau',
+      year: 1993,
+      festivalPlaylistSeries: 8,
+      festivalPlaylistSeason: 'Series 8 Overall Reward',
+    },
+    {
+      ...INITIAL_CARS[0],
+      name: 'Lamborghini Countach LP5000 QV',
+      year: 1988,
+      festivalPlaylistSeries: 8,
+      festivalPlaylistSeason: 'SPRING — Series 8',
+    },
+    {
+      ...INITIAL_CARS[0],
+      name: 'Lamborghini Veneno',
+      year: 2013,
+      festivalPlaylistSeries: 8,
+      festivalPlaylistSeason: 'SPRING — Series 8',
+    },
+    {
+      ...INITIAL_CARS[0],
+      name: 'Porsche 911 Carrera S',
+      year: 2019,
+      festivalPlaylistSeries: 8,
+      festivalPlaylistSeason: 'SPRING — Series 8',
+    },
+  ];
+
+  for (const car of series8LiveCars) {
+    assert.equal(
+      getFestivalPlaylistBadgeStatus(car, currentSeries8Spring),
+      'LIVE',
+      `${car.name} should be LIVE in Series 8 Spring`
+    );
+  }
+});
+
+
 test('Festival Playlist badge status changes exactly at its UTC unlock and season reset', () => {
   const springReward = {
     ...INITIAL_CARS[0],
@@ -270,7 +334,7 @@ test('getCarUnlockCountdown and Europe/Budapest formatHungaryTimeLabel format CE
   assert.equal(formatHungaryTimeLabel(winterReset.nextResetUtcIso).split('·')[1]?.trim(), '15:30 CET');
 });
 
-test('getFestivalPlaylistScheduleWithStatus partitions Series 1-9 into Available (>= 50) and 9 Upcoming drops', () => {
+test('getFestivalPlaylistScheduleWithStatus partitions Series 1-9 into Available (>= 50) and 22 Upcoming drops', () => {
   const dec10Morning = new Date('2026-12-10T13:23:00Z');
   const schedule = getFestivalPlaylistScheduleWithStatus(dec10Morning);
 
@@ -278,13 +342,26 @@ test('getFestivalPlaylistScheduleWithStatus partitions Series 1-9 into Available
   const upcoming = schedule.filter((s) => s.status === 'UPCOMING');
 
   assert.ok(available.length >= 50, `Expected >= 50 available rewards, got ${available.length}`);
-  assert.equal(upcoming.length, 9);
+  assert.equal(upcoming.length, 22);
   assert.deepEqual(
     upcoming.map((u) => u.carName),
     [
       'Ford F-150 SVT Raptor',
+      'Mercedes-AMG GT R',
+      'Holden Torana A9X',
+      'Nissan Z NISMO',
+      'Porsche #185 959 Prodrive Rally Raid',
+      'Maserati MC20',
       'Toyota 4Runner TRD Pro',
+      'Lancia 037 Stradale',
+      'Honda NSX-R',
+      'Ford GT',
+      'Alfa Romeo 33 Stradale',
+      'Zenvo TSR-S',
       "Porsche #65 Rothsport Racing 911 'Desert Flyer'",
+      'Lamborghini Countach LP5000 QV',
+      'Lamborghini Veneno',
+      'Porsche 911 Carrera S',
       'Subaru Forester STi Version',
       'Renault 4L Export',
       'Subaru Outback Wilderness',
