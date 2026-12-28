@@ -27,9 +27,8 @@ export const FestivalPlaylistBadge: React.FC<FestivalPlaylistBadgeProps> = ({
   const playlistStatus = car.festivalPlaylistSeries
     ? getFestivalPlaylistBadgeStatus(car, now)
     : undefined;
-  const isPast = playlistStatus === 'PAST';
   const isLive = playlistStatus === 'LIVE';
-  const isInactive = isPast || playlistStatus === undefined;
+  const isInactive = playlistStatus === 'PAST' || playlistStatus === undefined;
   const statusTitle =
     playlistStatus === 'LIVE'
       ? 'Reward is live now'
