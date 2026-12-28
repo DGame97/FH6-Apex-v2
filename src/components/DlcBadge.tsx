@@ -13,7 +13,7 @@ interface DlcBadgeProps {
 export const DlcBadge: React.FC<DlcBadgeProps> = ({ car, pack, className = '', now }) => {
   if (car && (/festival playlist/i.test(car.obtain || '') || car.festivalPlaylistSeries)) {
     const rawObtain = car.obtain || '';
-    const match = rawObtain.match(/Festival Playlist\\s*\\((.*?)\\)/i);
+    const match = rawObtain.match(/Festival Playlist\s*\((.*?)\)/i);
     const seasonLabel = match
       ? match[1].replace('•', '·').toUpperCase()
       : car.festivalPlaylistSeries
