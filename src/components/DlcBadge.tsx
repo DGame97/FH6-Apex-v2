@@ -38,10 +38,10 @@ export const DlcBadge: React.FC<DlcBadgeProps> = ({ car, pack, className = '', n
           isPast
             ? 'bg-zinc-900/95 text-zinc-400 border-zinc-700 shadow-none'
             : 'bg-black/95 text-[#D4FF00] border-[#FF006E] shadow-[0_0_8px_rgba(255,0,110,0.4)]'
-        } ${isLive ? 'animate-pulse motion-reduce:animate-none' : ''} ${className}`}
+        } ${isLive ? 'playlist-live-border' : ''} ${className}`}
         title={`Official Forza Horizon 6 Festival Playlist Reward: ${rawObtain || `Series ${car.festivalPlaylistSeries}`} · ${statusTitle}`}
       >
-        <span className={isPast ? 'text-zinc-500' : 'text-[#FF006E]'}>★</span>
+        <span className={isPast ? 'text-zinc-500' : `text-[#FF006E] ${isLive ? 'animate-pulse motion-reduce:animate-none' : ''}`}>★</span>
         <span>PLAYLIST · {seasonLabel}{isLive ? ' · LIVE' : ''}</span>
       </span>
     );
