@@ -30,6 +30,62 @@ test('FH6_FESTIVAL_PLAYLISTS contains full Series 1 through Series 9 with exact 
   assert.equal(s9.seriesRewards[1].carName, 'Renault 4L Export');
 });
 
+test('Series 6 and Series 8 include all car rewards listed in the official Forza.net playlist hub', () => {
+  // Source: https://forza.net/fh6playlists
+  const officialCarRewards: Array<[number, string, string, number, string]> = [
+    [6, 'Series', 'Lamborghini Espada 400 GT', 1973, 'Series History'],
+    [6, 'summer', 'Chevrolet Corvette ZR-1', 1970, 'Championship'],
+    [6, 'summer', 'BMW 2002 Turbo', 1973, 'Championship'],
+    [6, 'summer', 'Dodge Coronet Super Bee', 1970, 'Championship'],
+    [6, 'summer', 'Volkswagen #34 Volkswagen Andretti Rally Cross Beetle', 2017, 'The Trial'],
+    [6, 'autumn', 'Plymouth Cuda 426 HEMI', 1971, 'Championship'],
+    [6, 'autumn', 'BMW Z4 M Coupé', 2008, 'Championship'],
+    [6, 'autumn', 'Ford Focus RS', 2017, 'Championship'],
+    [6, 'autumn', "Mercedes-AMG GT Black Series 'Welcome Pack'", 2020, 'The Trial'],
+    [6, 'winter', 'Polaris RZR Pro XP Factory Racing Limited Edition', 2021, 'Championship'],
+    [6, 'winter', 'Honda Beat', 1991, 'Championship'],
+    [6, 'winter', 'Nissan Skyline GTS-R', 1987, 'Championship'],
+    [6, 'winter', 'Toyota Camry TRD', 2023, 'The Trial'],
+    [6, 'spring', 'Lancia Delta HF Integrale Evo', 1992, 'Championship'],
+    [6, 'spring', 'Porsche Cayman GT3 WTAC', 2005, 'Championship'],
+    [6, 'spring', 'Audi R8 Coupé V10 plus 5.2 FSI quattro', 2013, 'The Trial'],
+    [8, 'Series', 'Porsche 911 Turbo S Leichtbau', 1993, 'Series 80%'],
+    [8, 'summer', 'Acura Integra Type R', 2001, 'Championship'],
+    [8, 'summer', 'BMW M3 GTS', 2010, 'Championship'],
+    [8, 'summer', 'Opel Manta 400', 1984, 'The Trial'],
+    [8, 'autumn', 'Mercedes-AMG GT R', 2017, '80% Season'],
+    [8, 'autumn', 'Holden Torana A9X', 1977, 'Championship'],
+    [8, 'autumn', 'Nissan Z NISMO', 2024, 'Championship'],
+    // Forza.net says 1985; the app catalogue identifies this same car as a 1986 model.
+    [8, 'autumn', 'Porsche #185 959 Prodrive Rally Raid', 1986, 'Championship'],
+    [8, 'autumn', 'Maserati MC20', 2022, 'The Trial'],
+    [8, 'winter', 'Lancia 037 Stradale', 1982, '80% Season'],
+    [8, 'winter', 'Honda NSX-R', 1992, 'Collectibles'],
+    [8, 'winter', 'Ford GT', 2017, 'Championship'],
+    [8, 'winter', 'Alfa Romeo 33 Stradale', 1968, 'Championship'],
+    [8, 'winter', 'Zenvo TSR-S', 2019, 'The Trial'],
+    [8, 'spring', 'Lamborghini Countach LP5000 QV', 1988, '80% Season'],
+    [8, 'spring', 'Lamborghini Veneno', 2013, 'Championship'],
+    [8, 'spring', 'Porsche 911 Carrera S', 2019, 'Championship'],
+  ];
+
+  for (const [seriesNumber, seasonKey, carName, year, category] of officialCarRewards) {
+    const series = FH6_FESTIVAL_PLAYLISTS.find((item) => item.seriesNumber === seriesNumber);
+    assert.ok(series, `Series ${seriesNumber} should exist`);
+    const rewards =
+      seasonKey === 'Series'
+        ? series.seriesRewards
+        : series.seasons[seasonKey as 'summer' | 'autumn' | 'winter' | 'spring'].rewards;
+    assert.ok(
+      rewards.some((reward) =>
+        reward.carName === carName && reward.year === year && reward.category === category
+      ),
+      `Missing official Series ${seriesNumber} ${seasonKey} car reward: ${carName} (${year})`
+    );
+  }
+});
+
+
 test('getCurrentActivePlaylist switches strictly at Thursday 14:30:00 UTC (15:30 CET / 16:30 CEST)', () => {
   // 1 second before Dec 10 14:30 UTC reset -> still Series 8 Summer
   const beforeReset = new Date('2026-12-10T14:29:59Z');
