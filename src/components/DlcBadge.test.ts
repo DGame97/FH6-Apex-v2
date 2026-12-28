@@ -35,9 +35,12 @@ test('DlcBadge highlights and pulses the currently live Festival Playlist reward
     festivalPlaylistSeason: 'SPRING — Series 8',
   };
   const markup = renderPlaylistBadge(car, new Date('2026-12-28T12:00:00Z'));
-  assert.ok(markup.includes('animate-pulse motion-reduce:animate-none'));
+  assert.ok(markup.includes('playlist-live-border'));
   assert.ok(markup.includes('PLAYLIST · SERIES 8 - SPRING · LIVE'));
   assert.ok(markup.includes('bg-black/95 text-[#D4FF00] border-[#FF006E]'));
+  assert.ok(markup.includes('text-[#FF006E] animate-pulse motion-reduce:animate-none'));
+  assert.equal(markup.match(/animate-pulse/g)?.length ?? 0, 1,
+    'only the star should use the pulse utility; the badge outline has its own border-only animation');
 });
 
 test('DlcBadge keeps upcoming Festival Playlist rewards in the normal non-pulsing style', () => {
