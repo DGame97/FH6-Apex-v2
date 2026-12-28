@@ -15,6 +15,7 @@ These instructions apply to the FH6 Apex repository only.
   - `git diff --cached --check`
   - `git diff --cached`
 - Check staged changes for accidental credentials or unrelated files. A `.gitignore` rule does not remove a secret that is already tracked or staged.
+- For API-only work without a local clone or staging area, inspect the pull request's complete changed-file list and full diff before requesting review. Explicitly state that local Git checks (including `git status`, staged-diff checks, and `git diff --check`) were not run.
 
 ## Repository-wide safety
 
@@ -54,7 +55,7 @@ This runs `vite build`. It builds the frontend and runs none of the ten tests li
 
 ### Dependency installation
 
-The reviewed repository has no npm lockfile. Use `npm install` for the current setup. Do not use `npm ci` until a lockfile (normally `package-lock.json`) has been generated, reviewed, and committed.
+The reviewed repository has no npm lockfile. Use `npm install` for the current setup. Do not use `npm ci` until a lockfile (normally `package-lock.json`) has been generated, reviewed, and committed. Add or update `package-lock.json` only in a dedicated lockfile PR, never incidentally in an unrelated change.
 
 ## Review scope
 
