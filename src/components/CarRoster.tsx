@@ -1171,10 +1171,6 @@ export const CarRoster: React.FC<CarRosterProps> = ({
                             ? 'bg-zinc-300 text-zinc-500 border-zinc-400'
                             : 'bg-zinc-800 text-zinc-500 border-zinc-600'
                           : 'bg-[#D4FF00] text-black border-black/20'
-                      } ${
-                        activeFestivalBadgeStatus === 'LIVE'
-                          ? 'animate-pulse motion-reduce:animate-none'
-                          : ''
                       }`}
                     >
                       FESTIVAL PLAYLIST · SERIES {activeCar.festivalPlaylistSeries}
