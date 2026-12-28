@@ -410,7 +410,7 @@ export const FH6_FESTIVAL_PLAYLISTS: SeriesPlaylist[] = [
         endDate: '2026-10-29',
         rewards: [
           { carName: 'Saleen S7', year: 2004, points: 20, isNewToHorizon: false, category: '50% Season' },
-          { carName: '#2 Audi Sport quattro S1', year: 1986, points: 40, isNewToHorizon: false, category: '80% Season' },
+          { carName: 'Audi #2 Audi Sport quattro S1', year: 1986, points: 40, isNewToHorizon: false, category: '80% Season' },
           { carName: 'Polaris RZR Pro XP Factory Racing Limited Edition', year: 2021, points: 0, isNewToHorizon: false, category: 'Championship' },
           { carName: 'Honda Beat', year: 1991, points: 0, isNewToHorizon: false, category: 'Championship' },
           { carName: 'Nissan Skyline GTS-R', year: 1987, points: 0, isNewToHorizon: false, category: 'Championship' },

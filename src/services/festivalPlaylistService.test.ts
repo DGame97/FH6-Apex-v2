@@ -422,3 +422,47 @@ test('getFestivalPlaylistScheduleWithStatus partitions Series 1-9 into Available
   assert.equal(desertFlyer?.country, 'Germany');
   assert.equal(desertFlyer?.powerHp, 365);
 });
+
+
+test('1986 Audi #2 Audi Sport quattro S1 is LIVE only during Series 6 Winter and PAST afterwards', () => {
+  const audi = {
+    ...INITIAL_CARS[0],
+    name: 'Audi #2 Audi Sport quattro S1',
+    year: 1986,
+    festivalPlaylistSeries: 6,
+    festivalPlaylistSeason: 'WINTER — Series 6',
+  };
+
+  const scheduledAudi = FESTIVAL_PLAYLIST_SCHEDULE.find(
+    (entry) =>
+      entry.seriesNumber === 6 &&
+      entry.season === 'Winter' &&
+      entry.year === 1986 &&
+      entry.carName === audi.name
+  );
+  assert.ok(scheduledAudi, 'Series 6 Winter schedule must use the exact roster car name');
+
+  assert.equal(
+    getFestivalPlaylistBadgeStatus(audi, new Date('2026-10-25T12:00:00Z')),
+    'LIVE'
+  );
+  assert.equal(
+    getFestivalPlaylistBadgeStatus(audi, new Date('2026-12-28T12:00:00Z')),
+    'PAST'
+  );
+});
+
+test('Festival Playlist badge status does not guess when a stored season label is invalid', () => {
+  const invalidSeason = {
+    ...INITIAL_CARS[0],
+    name: 'Audi #2 Audi Sport quattro S1',
+    year: 1986,
+    festivalPlaylistSeries: 6,
+    festivalPlaylistSeason: 'Series 6 Special Event',
+  };
+
+  assert.equal(
+    getFestivalPlaylistBadgeStatus(invalidSeason, new Date('2026-12-28T12:00:00Z')),
+    undefined
+  );
+});

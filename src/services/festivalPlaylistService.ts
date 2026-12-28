@@ -853,11 +853,14 @@ export function getFestivalPlaylistBadgeStatus(
     ? (seasonMatch[0][0].toUpperCase() + seasonMatch[0].slice(1).toLowerCase()) as Season
     : undefined;
 
-  const entry =
-    matchingSeriesEntries.find((candidate) => candidate.season === normalizedSeason) ||
-    [...matchingSeriesEntries].sort(
-      (a, b) => Date.parse(a.unlockUtc) - Date.parse(b.unlockUtc)
-    )[matchingSeriesEntries.length - 1];
+  // Do not guess the season when the stored playlist label is missing or malformed.
+  // Falling back to the latest entry can incorrectly mark an unrelated reward as LIVE.
+  if (!normalizedSeason) return undefined;
+
+  const entry = matchingSeriesEntries.find(
+    (candidate) => candidate.season === normalizedSeason
+  );
+  if (!entry) return undefined;
 
   if (now.getTime() < Date.parse(entry.unlockUtc)) return 'UPCOMING';
 

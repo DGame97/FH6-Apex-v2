@@ -27,8 +27,8 @@ export const FestivalPlaylistBadge: React.FC<FestivalPlaylistBadgeProps> = ({
   const playlistStatus = car.festivalPlaylistSeries
     ? getFestivalPlaylistBadgeStatus(car, now)
     : undefined;
-  const isPast = playlistStatus === 'PAST';
   const isLive = playlistStatus === 'LIVE';
+  const isInactive = playlistStatus === 'PAST' || playlistStatus === undefined;
   const statusTitle =
     playlistStatus === 'LIVE'
       ? 'Reward is live now'
@@ -42,7 +42,7 @@ export const FestivalPlaylistBadge: React.FC<FestivalPlaylistBadgeProps> = ({
   const baseClasses = isThumbnail
     ? 'absolute top-1 right-1 px-1.5 py-0.5 text-[9px] font-mono font-black uppercase tracking-wider shadow-sm z-10 pointer-events-none border inline-flex items-center gap-1'
     : 'inline-flex items-center gap-1 text-[10px] font-mono font-black uppercase tracking-wider px-2 py-0.5 rounded-[2px] border shadow-sm shrink-0 truncate max-w-[260px]';
-  const statusClasses = isPast
+  const statusClasses = isInactive
     ? isThumbnail
       ? 'bg-zinc-800/95 text-zinc-400 border-zinc-500'
       : 'bg-zinc-900/95 text-zinc-400 border-zinc-700 shadow-none'
@@ -65,7 +65,7 @@ export const FestivalPlaylistBadge: React.FC<FestivalPlaylistBadgeProps> = ({
       title={`Official Forza Horizon 6 Festival Playlist Reward: ${rawObtain || `Series ${car.festivalPlaylistSeries}`} · ${statusTitle}`}
     >
       <span
-        className={`${isPast ? 'text-zinc-500' : 'text-[#FF006E]'} ${isLive ? 'animate-pulse motion-reduce:animate-none' : ''}`}
+        className={`${isInactive ? 'text-zinc-500' : 'text-[#FF006E]'} ${isLive ? 'animate-pulse motion-reduce:animate-none' : ''}`}
       >
         ★
       </span>

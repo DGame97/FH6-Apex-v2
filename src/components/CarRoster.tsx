@@ -1166,7 +1166,7 @@ export const CarRoster: React.FC<CarRosterProps> = ({
                           : 'Festival Playlist schedule status unavailable'
                       }
                       className={`px-1.5 py-0.5 text-[9px] font-mono font-black uppercase border ${
-                        activeFestivalBadgeStatus === 'PAST'
+                        activeFestivalBadgeStatus === 'PAST' || !activeFestivalBadgeStatus
                           ? isLight
                             ? 'bg-zinc-300 text-zinc-500 border-zinc-400'
                             : 'bg-zinc-800 text-zinc-500 border-zinc-600'
@@ -1179,7 +1179,7 @@ export const CarRoster: React.FC<CarRosterProps> = ({
                     {activeCar.festivalPlaylistSeason && (
                       <span
                         className={`text-[10px] font-mono font-bold ${
-                          activeFestivalBadgeStatus === 'PAST'
+                          activeFestivalBadgeStatus === 'PAST' || !activeFestivalBadgeStatus
                             ? 'text-zinc-500'
                             : 'text-[#FF006E]'
                         }`}
