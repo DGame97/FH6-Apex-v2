@@ -77,9 +77,6 @@ export const FH6_FESTIVAL_PLAYLISTS: SeriesPlaylist[] = [
         rewards: [
           { carName: 'Nissan Skyline GT-R V-Spec', year: 1997, points: 20, isNewToHorizon: false, category: '50% Season' },
           { carName: 'Honda CR-X SiR', year: 1991, points: 40, isNewToHorizon: false, category: '80% Season' },
-          { carName: 'Lancia Delta HF Integrale Evo', year: 1992, points: 0, isNewToHorizon: false, category: 'Championship' },
-          { carName: 'Porsche Cayman GT3 WTAC', year: 2005, points: 0, isNewToHorizon: false, category: 'Championship' },
-          { carName: 'Audi R8 Coupé V10 plus 5.2 FSI quattro', year: 2013, points: 0, isNewToHorizon: false, category: 'The Trial' },
         ],
       },
       winter: {
@@ -104,10 +101,6 @@ export const FH6_FESTIVAL_PLAYLISTS: SeriesPlaylist[] = [
         rewards: [
           { carName: 'Toyota Starlet Glanza V', year: 1996, points: 20, isNewToHorizon: true, category: '50% Season' },
           { carName: 'Toyota Corolla SR5', year: 1974, points: 40, isNewToHorizon: false, category: '80% Season' },
-          { carName: 'Chevrolet Corvette ZR-1', year: 1970, points: 0, isNewToHorizon: false, category: 'Championship' },
-          { carName: 'BMW 2002 Turbo', year: 1973, points: 0, isNewToHorizon: false, category: 'Championship' },
-          { carName: 'Dodge Coronet Super Bee', year: 1970, points: 0, isNewToHorizon: false, category: 'Championship' },
-          { carName: 'Volkswagen #34 Volkswagen Andretti Rally Cross Beetle', year: 2017, points: 0, isNewToHorizon: false, category: 'The Trial' },
         ],
       },
     },
@@ -384,6 +377,10 @@ export const FH6_FESTIVAL_PLAYLISTS: SeriesPlaylist[] = [
         rewards: [
           { carName: 'Honda Prelude Type SH', year: 2000, points: 20, isNewToHorizon: true, category: '50% Season' },
           { carName: 'Toyota Corolla SR5', year: 1974, points: 40, isNewToHorizon: false, category: '80% Season' },
+          { carName: 'Chevrolet Corvette ZR-1', year: 1970, points: 0, isNewToHorizon: false, category: 'Championship' },
+          { carName: 'BMW 2002 Turbo', year: 1973, points: 0, isNewToHorizon: false, category: 'Championship' },
+          { carName: 'Dodge Coronet Super Bee', year: 1970, points: 0, isNewToHorizon: false, category: 'Championship' },
+          { carName: 'Volkswagen #34 Volkswagen Andretti Rally Cross Beetle', year: 2017, points: 0, isNewToHorizon: false, category: 'The Trial' },
         ],
       },
       autumn: {
@@ -428,6 +425,9 @@ export const FH6_FESTIVAL_PLAYLISTS: SeriesPlaylist[] = [
         rewards: [
           { carName: 'Holden Monaro GTS 327', year: 1968, points: 20, isNewToHorizon: true, category: '50% Season' },
           { carName: 'Honda CR-X SiR', year: 1991, points: 40, isNewToHorizon: false, category: '80% Season' },
+          { carName: 'Lancia Delta HF Integrale Evo', year: 1992, points: 0, isNewToHorizon: false, category: 'Championship' },
+          { carName: 'Porsche Cayman GT3 WTAC', year: 2005, points: 0, isNewToHorizon: false, category: 'Championship' },
+          { carName: 'Audi R8 Coupé V10 plus 5.2 FSI quattro', year: 2013, points: 0, isNewToHorizon: false, category: 'The Trial' },
         ],
       },
     },
