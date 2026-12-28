@@ -67,3 +67,23 @@ test('thumbnail Festival Playlist badge keeps upcoming rewards bright and still'
   assert.ok(!markup.includes('animate-pulse'));
   assert.ok(!markup.includes('· LIVE'));
 });
+
+
+test('thumbnail Festival Playlist badge does not present an unresolved reward as live', () => {
+  const car = {
+    ...INITIAL_CARS[0],
+    id: 'unmapped-festival-reward',
+    name: 'Unmapped Festival Reward Car',
+    year: 2026,
+    festivalPlaylistSeries: 6,
+    festivalPlaylistSeason: 'WINTER — Series 6',
+  };
+
+  const markup = renderThumbnailBadge(car, new Date('2026-12-28T12:00:00Z'));
+
+  assert.ok(markup.includes('bg-zinc-800/95 text-zinc-400 border-zinc-500'));
+  assert.ok(markup.includes('text-zinc-500'));
+  assert.ok(!markup.includes('playlist-live-border'));
+  assert.ok(!markup.includes('animate-pulse'));
+  assert.ok(!markup.includes('· LIVE'));
+});
