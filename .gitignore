@@ -5,9 +5,9 @@ coverage/
 .cache/
 .vite/
 .turbo/
-cache/
-tmp/
-temp/
+/cache/
+/tmp/
+/temp/
 *.tmp
 *.temp
 *.bak
