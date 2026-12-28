@@ -391,6 +391,7 @@ test('getFestivalPlaylistScheduleWithStatus partitions Series 1-9 into Available
       'Lamborghini Countach LP5000 QV',
       'Lamborghini Veneno',
       'Porsche 911 Carrera S',
+      'Jaguar Lightweight E-Type',
       'Subaru Forester STi Version',
       'Hennessey Ford F-150 VelociRaptor 6x6',
       'Subaru Outback Wilderness',
