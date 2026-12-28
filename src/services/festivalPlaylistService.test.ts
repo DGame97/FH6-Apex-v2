@@ -274,7 +274,7 @@ test('syncFestivalPlaylistCars unlocks Series 1-8 Summer rewards, enriches metad
     skipWikiFetch: true,
   });
 
-  // Missing unlocked Festival Playlist cars from Series 7 & Series 8 Summer are added
+  // Missing unlocked Series 7/8 rewards and the Series 8 Playlist History car are added
   assert.ok(firstRun.unlockedCount >= 70);
   assert.deepEqual(firstRun.newlyAddedNames, [
     'Honda S660 Alpha',
