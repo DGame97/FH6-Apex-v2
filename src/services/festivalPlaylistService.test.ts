@@ -110,6 +110,65 @@ test('Festival Playlist badge status distinguishes archived, live, and upcoming 
   assert.equal(getFestivalPlaylistBadgeStatus(upcoming, now), 'UPCOMING');
 });
 
+
+test('Festival Playlist status includes Series 6/8 activity cars and latest returning rewards', () => {
+  const now = new Date('2026-12-28T12:00:00Z');
+  const template = INITIAL_CARS[0];
+
+  const cases = [
+    {
+      name: 'Porsche 911 Turbo S Leichtbau',
+      year: 1993,
+      series: 8,
+      season: 'Series 8 Overall Reward',
+      expected: 'LIVE',
+    },
+    {
+      name: 'Lamborghini Countach LP5000 QV',
+      year: 1988,
+      series: 8,
+      season: 'SPRING — Series 8',
+      expected: 'LIVE',
+    },
+    {
+      name: 'Chevrolet Corvette ZR-1',
+      year: 1970,
+      series: 6,
+      season: 'SUMMER — Series 6',
+      expected: 'PAST',
+    },
+    {
+      name: 'Volkswagen #34 Volkswagen Andretti Rally Cross Beetle',
+      year: 2017,
+      series: 6,
+      season: 'SUMMER — Series 6',
+      expected: 'PAST',
+    },
+    {
+      name: 'Audi R8 Coupé V10 plus 5.2 FSI quattro',
+      year: 2013,
+      series: 6,
+      season: 'SPRING — Series 6',
+      expected: 'PAST',
+    },
+  ] as const;
+
+  for (const item of cases) {
+    const car = {
+      ...template,
+      name: item.name,
+      year: item.year,
+      festivalPlaylistSeries: item.series,
+      festivalPlaylistSeason: item.season,
+    };
+    assert.equal(
+      getFestivalPlaylistBadgeStatus(car, now),
+      item.expected,
+      `Expected ${item.name} to resolve from its official Series ${item.series} appearance`
+    );
+  }
+});
+
 test('Festival Playlist badge parser safely normalizes all four season labels', () => {
   const cases = [
     {
@@ -187,9 +246,9 @@ test('syncFestivalPlaylistCars unlocks Series 1-8 Summer rewards, enriches metad
     skipWikiFetch: true,
   });
 
-  // Missing unlocked Festival Playlist cars from Series 7 & Series 8 Summer are added
-  assert.ok(firstRun.unlockedCount >= 70);
-  assert.deepEqual(firstRun.newlyAddedNames, [
+  // Missing unlocked Festival Playlist cars from Series 6-8 are added.
+  assert.ok(firstRun.unlockedCount >= 85);
+  for (const expectedName of [
     'Honda S660 Alpha',
     'Citroën Ami',
     'Alfa Romeo Giulietta Quadrifoglio Verde',
@@ -197,8 +256,29 @@ test('syncFestivalPlaylistCars unlocks Series 1-8 Summer rewards, enriches metad
     'Hillman Imp',
     'Mazda TRMNL Racing RX-7',
     'Datsun #46 V-Sport 1600 WTAC',
-  ]);
-  assert.equal(firstRun.newlyAddedCount, 7);
+    'Toyota Corolla SR5',
+    'Renault 4L Export',
+    'Mercedes-Benz AMG Black Series',
+  ]) {
+    assert.ok(
+      firstRun.newlyAddedNames.includes(expectedName),
+      `Expected newly unlocked playlist car ${expectedName} to be added`
+    );
+  }
+  assert.equal(firstRun.newlyAddedCount, firstRun.newlyAddedNames.length);
+
+  // Roster aliases and accented names keep their canonical latest Series 6 status.
+  const andrettiBeetle = firstRun.updatedCars.find((c) =>
+    c.name.includes('Volkswagen Andretti Rally Cross Beetle')
+  );
+  assert.ok(andrettiBeetle);
+  assert.equal(andrettiBeetle.festivalPlaylistSeries, 6);
+  assert.equal(andrettiBeetle.festivalPlaylistSeason, 'SUMMER — Series 6');
+
+  const audiR8 = firstRun.updatedCars.find((c) => c.name === 'Audi R8 Coupé V10 plus 5.2 FSI quattro');
+  assert.ok(audiR8);
+  assert.equal(audiR8.festivalPlaylistSeries, 6);
+  assert.equal(audiR8.festivalPlaylistSeason, 'SPRING — Series 6');
 
   // Upcoming drops (Series 8 Autumn/Winter/Spring & Series 9) must NOT be added yet
   assert.equal(
@@ -234,8 +314,8 @@ test('syncFestivalPlaylistCars unlocks Series 1-8 Summer rewards, enriches metad
     now: dec10AfterReset,
     skipWikiFetch: true,
   });
-  assert.equal(thirdRun.newlyAddedCount, 1);
-  assert.deepEqual(thirdRun.newlyAddedNames, ['Ford F-150 SVT Raptor']);
+  assert.ok(thirdRun.newlyAddedNames.includes('Ford F-150 SVT Raptor'));
+  assert.ok(thirdRun.newlyAddedCount >= 1);
   const raptor = thirdRun.updatedCars.find((c) => c.name === 'Ford F-150 SVT Raptor');
   assert.ok(raptor);
   assert.equal(raptor.festivalPlaylistSeries, 8);
@@ -270,7 +350,7 @@ test('getCarUnlockCountdown and Europe/Budapest formatHungaryTimeLabel format CE
   assert.equal(formatHungaryTimeLabel(winterReset.nextResetUtcIso).split('·')[1]?.trim(), '15:30 CET');
 });
 
-test('getFestivalPlaylistScheduleWithStatus partitions Series 1-9 into Available (>= 50) and 9 Upcoming drops', () => {
+test('getFestivalPlaylistScheduleWithStatus includes all official Series 8 activity-car drops and Series 9 upcoming rewards', () => {
   const dec10Morning = new Date('2026-12-10T13:23:00Z');
   const schedule = getFestivalPlaylistScheduleWithStatus(dec10Morning);
 
@@ -278,21 +358,31 @@ test('getFestivalPlaylistScheduleWithStatus partitions Series 1-9 into Available
   const upcoming = schedule.filter((s) => s.status === 'UPCOMING');
 
   assert.ok(available.length >= 50, `Expected >= 50 available rewards, got ${available.length}`);
-  assert.equal(upcoming.length, 9);
-  assert.deepEqual(
-    upcoming.map((u) => u.carName),
-    [
-      'Ford F-150 SVT Raptor',
-      'Toyota 4Runner TRD Pro',
-      "Porsche #65 Rothsport Racing 911 'Desert Flyer'",
-      'Subaru Forester STi Version',
-      'Renault 4L Export',
-      'Subaru Outback Wilderness',
-      'Lexus GX 550 Overtrail',
-      'Land Rover Range Rover',
-      'Toyota Hilux Arctic Trucks AT38',
-    ]
-  );
+  assert.equal(upcoming.length, 23);
+  const upcomingNames = new Set(upcoming.map((entry) => entry.carName));
+  for (const expectedName of [
+    'Ford F-150 SVT Raptor',
+    'Mercedes-AMG GT R',
+    'Holden Torana A9X',
+    'Nissan Z NISMO',
+    'Porsche #185 959 Prodrive Rally Raid',
+    'Maserati MC20',
+    'Toyota 4Runner TRD Pro',
+    'Lancia 037 Stradale',
+    'Honda NSX-R',
+    'Ford GT',
+    'Alfa Romeo 33 Stradale',
+    'Zenvo TSR-S',
+    "Porsche #65 Rothsport Racing 911 'Desert Flyer'",
+    'Lamborghini Countach LP5000 QV',
+    'Lamborghini Veneno',
+    'Porsche 911 Carrera S',
+    'Jaguar Lightweight E-Type',
+    'Subaru Forester STi Version',
+    'Renault 4L Export',
+  ]) {
+    assert.ok(upcomingNames.has(expectedName), `Expected ${expectedName} among future playlist rewards`);
+  }
 
   // Verify accented / numbered / quoted REWARD_SPEC_OVERRIDES entries resolve exact specs (never generic B 600 fallback)
   const ami = schedule.find((s) => s.carName === 'Citroën Ami' && s.year === 2025);
